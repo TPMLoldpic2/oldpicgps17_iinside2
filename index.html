@@ -1,0 +1,1693 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#853a2c"><meta name="cx-game-version" content="V105-AR">
+<title>城西尋影｜街區歷史集章</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<style>
+:root{--wine:#853a2c;--wine2:#a2684f;--cream:#f2e9d8;--paper:#faf4e8;--ink:#3a322a;--muted:#857665;--line:#cdbda3;--serif:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--sans:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#dfd2bd;color:var(--ink);font-family:var(--sans)}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ac9374;outline-offset:3px}.app{height:100dvh;max-width:510px;margin:auto;background:var(--cream);display:flex;flex-direction:column;overflow:hidden;position:relative;box-shadow:0 0 38px #27190f22}.top{flex:none;background:var(--wine);color:#fff4e4;padding:13px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font:600 25px var(--serif);letter-spacing:.13em}.subtitle{font:10px var(--sans);letter-spacing:.13em;margin-top:2px;color:#edcbb6}.progress{font:12px var(--serif);border:1px solid #e0bfb7;padding:9px 10px;white-space:nowrap}.timeline{flex:none;background:#f7efdf;border-bottom:1px solid var(--line);padding:12px 14px 6px}.time-label{font:600 11px var(--sans);letter-spacing:.15em;color:var(--wine);padding:0 6px 9px}.time-scroll{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 5px 12px;position:relative;gap:0}.time-scroll::-webkit-scrollbar{display:none}.time-scroll:before{content:"";height:2px;position:absolute;top:12px;left:20px;right:20px;background:#baa68d}.epoch{z-index:1;min-width:74px;flex:1;border:0;background:transparent;padding:0 0 0;text-align:center;color:#786756}.epoch i{display:block;width:13px;height:13px;border-radius:50%;border:2px solid #9d856b;background:#f8efdf;margin:6px auto 12px;box-shadow:0 0 0 3px #f7efdf}.epoch b{font:600 13px var(--serif);white-space:nowrap}.epoch.active i{background:var(--wine);border-color:var(--wine);box-shadow:0 0 0 5px #efdcd0}.epoch.active b{color:var(--wine)}
+.map-frame{padding:12px 14px 14px;flex:1;min-height:0;display:flex;flex-direction:column}.map-paper{background:var(--paper);border:1px solid #d5c2a1;border-radius:23px;box-shadow:0 5px 24px #3a250f14;padding:10px 10px 9px;flex:1;min-height:0;display:flex;flex-direction:column}.map-heading{padding:4px 5px 11px;display:flex;align-items:center;gap:10px;justify-content:space-between}.map-heading h2{font:600 16px var(--serif);margin:0}.map-heading small{font:11px var(--sans);color:var(--muted);display:block;margin-top:3px}.locate{border:1px solid #b79c7f;background:#fffaf1;color:var(--wine);border-radius:14px;padding:9px 11px;white-space:nowrap;font-size:12px}.map-viewport{position:relative;flex:1;min-height:240px;border-radius:14px;overflow:hidden;border:1px solid #e2d3bc}#map{height:100%;width:100%;background:#eee6d9}.leaflet-container{font-family:var(--sans)}.leaflet-control-zoom{box-shadow:0 3px 12px #2d1a0920!important;border:none!important}.leaflet-control-zoom a{color:var(--wine)!important;background:#fffaf1!important}.map-note{padding:9px 4px 0;font-size:11px;color:#857665;display:flex;justify-content:space-between;gap:6px}.photo-marker{width:40px;height:40px;background:#fdf9ef;border:2px solid #fff6e7;border-radius:50%;box-shadow:0 2px 8px #21160a55;overflow:hidden;position:relative}.photo-marker img{width:100%;height:100%;object-fit:cover;filter:sepia(.18);display:block}.photo-marker.fallback{display:grid;place-items:center;background:#e7d8bf;color:#80563a;font:18px var(--serif)}.photo-marker.visited{outline:3px solid #66806a}.photo-marker.active{outline:3px solid var(--wine)}.cluster-pin{width:46px;height:46px;background:#fff4e1;border:3px solid #9e6048;border-radius:50%;color:#74382a;box-shadow:0 3px 12px #301e1538;display:grid;place-items:center;font:700 16px var(--serif)}.cluster-pin small{font:9px var(--sans);display:block;margin-top:-5px}.map-error{position:absolute;z-index:600;left:12px;right:12px;top:12px;background:#fff9ee;border:1px solid #c9b08d;border-radius:12px;padding:12px;color:#5f4e3e;font:12px/1.65 var(--sans);display:none}
+.bottom-shade{position:absolute;inset:0;background:#241a1350;z-index:700;opacity:0;pointer-events:none;transition:opacity .23s}.bottom-shade.open{opacity:1;pointer-events:auto}.sheet{position:absolute;z-index:800;left:0;right:0;bottom:0;height:min(63dvh,570px);background:var(--paper);border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:0 -8px 28px #23130835;overflow:hidden}.sheet.open{transform:translateY(0)}.handle{width:45px;height:4px;border-radius:10px;background:#c3b198;margin:11px auto 8px;flex:none}.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:0 16px 9px;flex:none}.sheet-heading small{color:var(--wine);letter-spacing:.14em;font:11px var(--sans)}.sheet-heading h2{font:600 23px/1.35 var(--serif);margin:3px 0 0}.x{width:36px;height:36px;border:1px solid #d4c5ad;border-radius:50%;background:#fff9ef;font-size:23px;color:var(--wine)}.sheet-scroll{min-height:0;overflow:auto;flex:1;padding:0 16px 18px;overscroll-behavior:contain}.photo-wrap{position:relative;background:#e5d7c3;border:1px solid #d9c5a7;border-radius:7px;overflow:hidden}.photo-wrap img{width:100%;height:auto;aspect-ratio:2.2;object-fit:contain;display:block}.photo-label{font:11px var(--serif);color:#857464;padding:7px 1px}.no-photo{padding:36px 12px;text-align:center;color:#816f5f;font:14px var(--serif)}.story{font:14px/1.8 var(--serif);color:#584b3f;margin:6px 0}.now{font:12px var(--sans);color:#796d60;margin:0 0 10px}.actions{display:grid;grid-template-columns:1.2fr 1fr;gap:9px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #e0d1b9;background:#faf4e8;flex:none}.btn{border:1px solid #bca186;background:#fff8ec;color:#5c4136;border-radius:10px;font-weight:700;padding:11px 8px;min-height:48px}.btn.primary{background:var(--wine);color:white;border-color:var(--wine)}.btn:disabled{opacity:.5}.details{display:flex;gap:13px;flex-wrap:wrap;padding-top:10px}.details a{font-size:12px;color:var(--wine);text-decoration:underline;text-underline-offset:3px}.state{font:12px var(--sans);color:var(--wine);padding:7px 0 0}.dialog{position:absolute;inset:0;z-index:1200;background:#24191575;display:none;align-items:center;justify-content:center;padding:25px}.dialog.open{display:flex}.dialog-card{background:#fff8ed;padding:24px 20px;border:1px solid #d6bd9b;border-radius:20px;box-shadow:0 10px 40px #100b0740;max-width:360px;width:100%}.dialog-card h3{font:600 24px var(--serif);color:var(--wine);margin:0 0 9px}.dialog-card p{font:14px/1.8 var(--serif);color:#655548}.dialog-actions{display:flex;gap:8px;margin-top:16px}.dialog-actions button{flex:1}.video-overlay{position:absolute;inset:0;z-index:1250;background:#170f0bec;display:none;align-items:center;justify-content:center;padding:16px}.video-overlay.open{display:flex}.video-overlay video{width:100%;max-height:70vh}.video-overlay .close-video{position:absolute;right:16px;top:20px;color:white;border:1px solid #ffffff99;background:none;border-radius:50%;font-size:26px;width:40px;height:40px}
+@media(max-width:360px){.brand{font-size:21px}.epoch{min-width:67px}.sheet-heading h2{font-size:21px}.map-heading h2{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.sheet,.bottom-shade{transition:none}}
+
+/* V12: accessible uncluttered sheet, story and primary actions visible immediately */
+.map-frame{position:relative;z-index:1;isolation:isolate}
+.timeline{position:relative;z-index:2;padding:9px 14px 3px}
+.top{position:relative;z-index:3;padding-top:11px;padding-bottom:10px}
+.sheet{position:absolute;z-index:5000;top:auto;bottom:0;height:min(66dvh,580px);min-height:380px;border-radius:26px 26px 0 0;background:#fff8ed;box-shadow:0 -9px 34px #2d1c1440}
+.bottom-shade{z-index:4500;background:#1d140b23}
+.handle{margin:8px auto 7px}
+.sheet-head{padding:2px 19px 10px;gap:10px}
+.sheet-heading small{font-size:10px;letter-spacing:.1em}
+.sheet-heading h2{font-size:24px;line-height:1.25;margin-top:4px}
+.x{width:42px;height:42px;flex:none}
+.actions{order:0;flex:none;position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 19px 12px;border-top:1px solid #eadbc7;border-bottom:1px solid #eadbc7;background:#fff4e5}
+.actions .btn{min-height:55px;font-size:16px;letter-spacing:.03em;box-shadow:0 2px 5px #38251312}
+.sheet-scroll{order:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:15px 19px calc(18px + env(safe-area-inset-bottom))}
+.photo-wrap{min-height:130px;border-radius:11px;line-height:0;background:#e7d8c1}
+.photo-wrap img{display:block;width:100%;height:auto;max-height:38dvh;aspect-ratio:auto;object-fit:contain}
+.photo-label{font-size:10px;padding:7px 1px 3px}
+.story{font:13px/1.8 var(--serif);margin:8px 0 2px}
+.now{font-size:11px;margin:3px 0 8px}
+.state{font-size:11px;padding:6px 0 2px}
+.details{padding:8px 0 0}
+.photo-marker{width:30px;height:30px;border-width:2px;box-shadow:0 2px 6px #21160a40}
+.photo-marker img{width:100%;height:100%;object-fit:cover}
+.photo-marker.fallback{font-size:15px}
+.map-paper{box-shadow:0 4px 18px #35241714}
+/* keep functional map controls below the bottom sheet */
+.leaflet-top,.leaflet-bottom{z-index:600!important}
+@media(max-height:730px){.sheet{height:80dvh;min-height:405px}.sheet-scroll{padding-top:11px}.photo-wrap img{max-height:30dvh}}
+
+/* V13: 昭和城市廣告與紙本集章簿；避免細明體 */
+.dialog{z-index:9500}.video-overlay{z-index:9700}
+:root{--serif:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.brand{font-family:var(--sans);font-weight:850;letter-spacing:.15em;font-size:23px}
+.sheet-heading h2{font-family:var(--sans);font-weight:850;letter-spacing:.065em;font-size:24px}
+.map-heading h2,.time-label,.epoch b{font-family:var(--sans);font-weight:750}
+.sheet-heading small,.time-label{font-weight:750}
+.story{font:400 12px/1.85 var(--sans);color:#5d5146}
+.now{font:400 11px/1.6 var(--sans)}
+.progress{font:700 12px/1.45 var(--sans);background:#fffaef17;color:#fff6e9;text-align:center;min-width:104px;border-radius:5px;cursor:pointer;padding:6px 8px}
+.progress span{font-size:11px;color:#f5dfbd;letter-spacing:.05em}
+.actions{grid-template-columns:1fr 1fr}
+.actions .btn{min-height:51px;font:750 14px/1.4 var(--sans)}
+.state.distance-card{background:#eee2ce;border:1px solid #dac5a5;border-radius:10px;padding:10px 12px;margin:6px 0 8px;font:600 13px/1.6 var(--sans);color:#634332}
+.distance-card strong{display:block;font-size:17px;letter-spacing:.025em;color:#753d30}
+.distance-card small{display:block;font-size:10px;font-weight:400;color:#817063}
+.passport-overlay{display:none;position:absolute;inset:0;z-index:9400;background:#2f251db3;align-items:center;justify-content:center;padding:16px}
+.passport-overlay.open{display:flex}
+.passport-paper{width:min(100%,440px);max-height:calc(100dvh - 32px);overflow:auto;border:2px solid #b99b77;border-radius:15px;padding:17px;background:#f7eddb;box-shadow:0 14px 35px #0005}
+.passport-head{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #c6b39b;padding-bottom:12px}
+.passport-head small{font:700 10px var(--sans);letter-spacing:.2em;color:#8b5e44}
+.passport-head h2{margin:4px 0;font:850 25px var(--sans);letter-spacing:.15em;color:#7c332b}
+.passport-head p{font:600 12px var(--sans);margin:3px 0;color:#65574c}
+#closePassport{border:1px solid #c8ae8f;background:#fffaef;border-radius:50%;font-size:24px;width:40px;height:40px;color:#7c332b}
+.stamp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.stamp-cell{min-height:116px;position:relative;border:1px solid #cbb89f;border-radius:8px;background:#fffaf0;padding:11px 8px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.stamp-cell b{font:750 12px/1.5 var(--sans);color:#3c312a}.stamp-cell small{font-size:10px;color:#8d806e}
+.stamp-cell .imprint{position:absolute;top:38px;right:13px;width:65px;height:65px;border:3px double #8b382d;border-radius:50%;transform:rotate(-17deg);display:grid;place-content:center;text-align:center;color:#8b382d;background:#fef8ec5f;font:850 15px/1.15 var(--sans);letter-spacing:.12em}
+.stamp-cell .imprint em{font:700 9px var(--sans);font-style:normal;letter-spacing:0}
+.stamp-cell:not(.stamped) .imprint{border-color:#c9bdb0;color:#c3b7a9;opacity:.7;transform:none}
+.passport-note{font:11px/1.8 var(--sans);color:#7b6c5d;margin:0}
+@media(max-height:740px){.sheet{height:min(70dvh,520px);min-height:360px}.sheet-scroll{padding-top:8px}.photo-wrap img{max-height:30dvh}}
+
+/* V14：放映機膠卷圖記 + 乾淨的街圖對比，保留真的路網 */
+.top{padding:11px 15px 10px;background:#74372d;gap:8px}.brand-lockup{display:flex;align-items:center;gap:11px;min-width:0}.identity-mark{flex:none;color:#f3e1bd;width:49px;height:49px;display:grid;place-items:center}.identity-mark svg{width:49px;height:49px}.brand{font-family:var(--sans);font-size:23px;letter-spacing:.22em;font-weight:900;line-height:1.2;white-space:nowrap}.subtitle{font-family:var(--sans);font-size:10px;letter-spacing:.11em;margin-top:5px;white-space:nowrap;color:#f2d3af}.progress{min-width:95px;font-size:12px;background:#ffffff16;border:1px solid #e1bba2;border-radius:9px;line-height:1.45;padding:6px 9px;color:#ffebd3}
+.map-paper{border:2px solid #d2b99a;background:#f9f2e4}.map-viewport{border:1px solid #d3bfa7;isolation:isolate}.leaflet-tile-pane img{filter:grayscale(.4) sepia(.14) saturate(.75) contrast(.84) brightness(1.06)}.leaflet-overlay-pane{pointer-events:none}.leaflet-marker-pane{filter:none}.leaflet-control-container{filter:none}
+.photo-marker{width:46px;height:46px;border:4px solid #fffcf5;border-radius:50%;box-shadow:0 0 0 3px #79483c,0 5px 14px #2d211d55;background:#efe0ca;overflow:visible;position:relative;isolation:isolate}
+.photo-marker:after{content:'';position:absolute;z-index:-1;left:11px;bottom:-10px;width:13px;height:13px;background:#79483c;transform:rotate(45deg);border-radius:0 0 3px 0}
+.photo-marker img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%;filter:sepia(.24) contrast(1.17)}
+.photo-marker.fallback{display:grid;place-items:center;color:#764c36;font-weight:900;background:#ead8b8;font-size:18px}
+.photo-marker.active{outline:3px solid #f4ca78;outline-offset:4px}.photo-marker.visited{box-shadow:0 0 0 3px #547257,0 5px 14px #2d211d55}.photo-marker.visited:after{background:#547257}
+.marker-check{position:absolute;right:-13px;top:-13px;background:#547257;border:2px solid #fff8ec;color:white;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font:900 16px/1 var(--sans);z-index:4;box-shadow:0 2px 7px #1c2a2040}
+/* Icons remain visibly larger than street symbols without covering place names */
+.sheet-heading h2{letter-spacing:.045em}.sheet{height:min(66dvh,580px)}.actions .btn{font-size:15px}.btn:not(.primary){background:#f3eadb}.map-heading small{letter-spacing:.02em}
+@media(max-width:370px){.identity-mark,.identity-mark svg{width:41px;height:41px}.brand{font-size:20px;letter-spacing:.13em}.subtitle{font-size:9px}.progress{min-width:82px;font-size:11px}}
+
+/* V17：回到較安靜的古早色調，保留 V14 穩定的地圖實例 */
+:root {--serif:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.app{max-width:510px;background:#f8f3ec}
+.top{background:#713329;padding:13px 18px 12px;min-height:72px}
+.brand-lockup{display:block;flex:1;min-width:0}
+.brand{font-size:23px;letter-spacing:.13em;font-weight:800;line-height:1.2;color:#f8ecdb}
+.subtitle{margin-top:6px;font-size:9px;letter-spacing:.17em;color:#e9cfba;white-space:nowrap}
+.header-tools{display:flex;align-items:center;gap:9px;flex:none}
+.help-reel{border:0;background:transparent;padding:4px;display:grid;place-items:center;width:39px;height:42px;color:#efd9c3;flex:none}
+.help-reel svg{display:block}
+.progress{padding:5px 8px;min-width:88px;font-size:11px;color:#fff2e2;border:1px solid #ceb19b;border-radius:5px;letter-spacing:.01em}
+.progress span{font-size:11px;color:#efd5bd}
+.timeline{padding:9px 14px 4px;background:#f5ede2;border-bottom:1px solid #e2d1bd}
+.time-label{font-size:11px;letter-spacing:.10em;margin-bottom:7px;padding:0 4px 5px;color:#804638}
+.era-bands{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:0;min-height:31px;border:1px solid #e4d2bc;background:#f8efe4;border-radius:10px;overflow:hidden}
+.era-bands span{font-size:11px;color:#794936;display:flex;align-items:center;justify-content:center;font-weight:750;letter-spacing:.07em;border-right:1px solid #d5b79f}
+.era-bands span:last-child{border-right:0}
+.time-scroll{padding:5px 4px 6px;gap:0;align-items:center;min-height:43px}
+.time-scroll:before{top:15px;height:2px;left:16px;right:16px;background:#b89b83}
+.epoch{min-width:59px;flex:1}
+.epoch i{height:12px;width:12px;margin:8px auto 7px;border:2px solid #b9937e;background:#f7efe7;box-shadow:0 0 0 4px #f5ede2}
+.epoch b{font-size:11px;letter-spacing:.01em;color:#6c5143;font-weight:650}
+.epoch.active i{background:#884635;border-color:#884635;box-shadow:0 0 0 4px #efdcd0}
+.epoch.active b{color:#873c2c}
+.map-frame{padding:9px 13px 12px;flex:1;min-height:0}
+.map-paper{padding:8px;border-radius:21px;background:#fbf7f0;border:1px solid #d8c3aa;box-shadow:0 4px 18px #35241714}
+.map-viewport{min-height:240px;position:relative;border-radius:16px;border:1px solid #d8c3aa;overflow:hidden}
+#map{height:100%;width:100%;background:#e7dfd4}
+.leaflet-control-zoom{margin:12px 0 0 12px!important}
+.leaflet-control-zoom a{width:37px!important;height:37px!important;line-height:35px!important;font-size:25px!important}
+.locate{position:absolute;right:12px;bottom:12px;z-index:650;border:1px solid #dcc8af;border-radius:50%;width:57px;height:57px;padding:0;display:grid;place-items:center;background:#fffcf7;box-shadow:0 5px 15px #4f342744;color:#874534;font-size:0;white-space:normal}
+.locate svg{width:34px;height:34px}
+/* No zoom button crosses the story sheet */
+.sheet,.bottom-shade{z-index:5000}.sheet{height:min(64dvh,560px);min-height:380px}
+.help-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:#2b1a14a6;z-index:9450}
+.help-overlay.open{display:flex}
+.help-paper{background:#fbf3e7;border:1px solid #c7ac8f;border-radius:15px;padding:18px;width:min(100%,410px);box-shadow:0 15px 32px #0003}
+.help-top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.help-top h2{margin:0;color:#713329;font-size:19px;font-weight:800;letter-spacing:.04em}
+.help-paper p{font-size:13px;line-height:1.9;color:#594b41;margin:14px 0}
+.help-paper .btn{width:100%;margin-top:4px}
+@media(max-width:370px){.brand{font-size:20px}.subtitle{font-size:8px}.header-tools{gap:3px}.help-reel{width:34px}.progress{min-width:80px;padding:4px 6px}.top{padding-left:12px;padding-right:12px}.map-frame{padding-left:10px;padding-right:10px}}
+
+/* V18 — user-supplied archival paper background: replace only bk.jpg to change it */
+html,body{background:#eee4d3 url('bk.jpg') center top/cover fixed no-repeat}
+.app{background:#f8f3e9 url('bk.jpg') center top/100% auto no-repeat}
+.timeline{background:rgba(249,242,229,.78)}
+.era-bands{background:rgba(252,244,231,.83)}
+.epoch i{box-shadow:0 0 0 4px #f6eee2}
+.map-paper{background:rgba(252,248,240,.87)}
+.sheet{background:#fbf6eb url('bk.jpg') center top/100% auto no-repeat}
+.help-paper,.passport-paper{background:#faf2e4 url('bk.jpg') center top/100% auto no-repeat}
+/* Pin's photograph is cropped by an INNER circular viewport; tail and completion badge remain outside */
+.photo-marker{width:46px!important;height:46px!important;position:relative!important;overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important;isolation:auto!important;border-radius:0!important}
+.photo-marker:after{display:none!important}
+.photo-marker .pin-photo{position:absolute;inset:0;width:46px;height:46px;border-radius:50%;overflow:hidden;display:block;background:#e9d8c0;border:4px solid #fffaf1;box-shadow:0 0 0 2px #754637,0 4px 11px rgba(38,24,14,.32);z-index:2}
+.photo-marker .pin-photo img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;object-fit:cover!important;object-position:center!important;border-radius:0!important;margin:0!important;padding:0!important;filter:sepia(.18) contrast(1.06)}
+.photo-marker .pin-photo.pin-fallback{display:flex;align-items:center;justify-content:center;font:800 15px var(--sans);color:#86513d}
+.photo-marker .pin-tail{position:absolute;left:16px;top:39px;width:14px;height:15px;background:#754637;transform:rotate(45deg);border-radius:0 0 3px 0;z-index:1}
+.photo-marker .marker-check{right:-10px;top:-10px;z-index:4}
+.photo-marker.active .pin-photo{box-shadow:0 0 0 3px #d09a68,0 4px 11px rgba(38,24,14,.32)}
+.photo-marker.visited .pin-photo{box-shadow:0 0 0 3px #547257,0 4px 11px rgba(38,24,14,.32)}
+.photo-marker.visited .pin-tail{background:#547257}
+.help-reel{border-radius:50%;touch-action:manipulation}
+.help-reel:hover,.help-reel:focus-visible{background:rgba(255,255,255,.10)}
+
+
+/* V19: paper extends through the full-height interface */
+html,body{background:#f4ebdc url('bk.jpg') center top/100% auto repeat-y}
+.app{background:transparent url('bk.jpg') center top/100% auto repeat-y}
+.map-frame{background:transparent}
+.map-paper{background:rgba(253,249,240,.66)}
+.timeline{background:rgba(248,239,226,.58)}
+.sheet{background:#fbf4e7 url('bk.jpg') center top/100% auto repeat-y}
+/* Smaller photo pins: photo remains strictly inside its own circular clipping frame */
+.photo-marker{width:36px!important;height:48px!important}
+.photo-marker .pin-photo{width:36px!important;height:36px!important;border-width:3px!important;inset:0 auto auto 0!important}
+.photo-marker .pin-tail{top:29px!important;left:12px!important;width:12px!important;height:12px!important}
+.photo-marker .pin-photo img{width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover!important;object-position:center!important}
+.photo-marker .marker-check{right:-4px!important;top:-5px!important;width:19px!important;height:19px!important;font-size:12px!important}
+/* Film button is laid over the picture itself, not placed in an unrelated link row */
+.photo-wrap{position:relative}
+.photo-film-btn{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);display:none;align-items:center;justify-content:center;gap:6px;padding:10px 18px;background:rgba(40,30,23,.44);color:#fffdf8;border:1.5px solid rgba(255,255,255,.9);border-radius:999px;font:700 13px var(--sans);backdrop-filter:blur(5px);box-shadow:0 4px 12px #1e160f55;z-index:5;white-space:nowrap;cursor:pointer}
+.photo-film-btn.visible{display:flex}
+/* Reusable real-time camera compositing screen */
+.camera-overlay{position:fixed;inset:0;z-index:12000;background:#1e1916;display:none;flex-direction:column;color:#fff9ec;padding-top:env(safe-area-inset-top);font-family:var(--sans)}
+.camera-overlay.open{display:flex}
+.camera-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#35271f}
+.camera-title{font:750 17px var(--sans);max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.camera-close{background:#fff7ee20;color:#fff;border:1px solid #ffffff70;border-radius:50%;width:40px;height:40px;font-size:26px;cursor:pointer}
+.camera-stage{position:relative;flex:1;min-height:200px;background:#1c1b19;overflow:hidden;display:grid;place-items:center}
+.camera-feed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#292726}
+.camera-historic{position:absolute;left:50%;top:50%;width:88%;height:auto;max-height:82%;object-fit:contain;transform:translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(var(--zoom,1));opacity:var(--opacity,.58);filter:grayscale(1) sepia(.14);touch-action:none;user-select:none;pointer-events:auto;border:1px solid #ffffffad;box-shadow:0 3px 16px #0006}
+.camera-hint{position:absolute;top:14px;left:14px;right:14px;z-index:3;color:#fff;text-shadow:0 1px 4px #000;background:#1d1d1d61;border-radius:8px;padding:9px;font-size:12px;line-height:1.5;pointer-events:none}
+.camera-controls{flex:none;background:#f8efe2;color:#49372b;padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.control-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700}
+.control-heading output{font-variant-numeric:tabular-nums;color:#82402f}
+.control-range{width:100%;accent-color:#8b4434;height:22px}
+.camera-buttons{display:flex;gap:10px}
+.camera-buttons button{flex:1;min-height:42px;background:#fffaf1;border:1px solid #ba9f86;border-radius:10px;color:#703c2f;font-weight:750;font-size:13px}
+.camera-err{display:none;padding:10px 14px;background:#633c31;color:#fff5e9;font-size:13px;line-height:1.65}
+/* Stamps: antique ink design in CSS, generated from location name */
+.stamp-cell.stamped .imprint{border:3px double #9c4939;color:#9c4939;border-radius:50%;width:70px;height:70px;min-width:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-10deg);background:rgba(166,74,58,.045);font-weight:900;letter-spacing:.08em;font-size:16px;box-shadow:inset 0 0 0 3px #fff7e5,inset 0 0 0 4px #b76650}
+.stamp-cell.stamped .imprint em{font-size:10px;letter-spacing:0;font-style:normal}
+@media(max-width:370px){.camera-top{padding:9px 12px}.camera-controls{gap:6px}}
+
+
+/* V20: intentionally quiet record management at the bottom of the passport */
+.clear-progress{display:block;margin:16px auto 4px;width:100%;max-width:270px;border:1px solid #b88d79;background:transparent;border-radius:11px;color:#894e3f;padding:11px 16px;font:700 13px var(--sans);cursor:pointer}
+.clear-note{text-align:center;font-size:11px;line-height:1.65;color:#806e60;margin:3px 0 10px}
+
+/* V21：整張紙紋延伸到集章簿底部，不留下白／米色斷層。 */
+.passport-paper{
+ background-color:#f6eddf;
+ background-image:linear-gradient(rgba(251,244,232,.30),rgba(251,244,232,.30)),url('bk.jpg');
+ background-size:100% 100%,cover;
+ background-position:center,center;
+ background-repeat:no-repeat,no-repeat;
+ background-attachment:local,local;
+ overscroll-behavior:contain;
+}
+.passport-note,.clear-note{background:transparent}
+/* 紙張延伸到底部，章格保留淡淡透紙感 */
+.stamp-cell{background:rgba(255,250,241,.79)}
+.help-paper{
+ background-color:#f6eddf;
+ background-image:linear-gradient(rgba(251,244,232,.30),rgba(251,244,232,.30)),url('bk.jpg');
+ background-size:100% 100%,cover;
+ background-position:center,center;
+ background-repeat:no-repeat,no-repeat;
+}
+/* V26 — 霧金印刷色與老電影片頭。維持原有版面與紙紋。 */
+:root{--g-light:#e6c991;--g-mid:#c6a368;--g-edge:#ae8549;--g-ink:#80602e}
+html,body,.app{background-color:#f4ebdc;background-image:linear-gradient(155deg,rgba(128,51,41,.075),rgba(255,248,231,.015) 46%,rgba(130,64,43,.085)),url('bk.jpg');background-size:100% 100%,100% auto;background-position:center top;background-repeat:no-repeat,repeat-y}
+.top{background:radial-gradient(ellipse at 18% 0%,rgba(155,79,59,.27),transparent 75%),linear-gradient(115deg,#76372d,#602c27);box-shadow:inset 0 -1px 0 #c6a36850}
+/* 與歷史時間軸採用完全相同的字族及字重，只有尺寸、字距不同。 */
+.brand,.time-label{font-family:var(--sans);font-weight:750}
+.brand{color:var(--g-light);letter-spacing:.13em;text-shadow:none;line-height:1.2}
+/* V36 — subtle film registration drift, once at page entry. */
+@property --film-upper-alpha {syntax:'<number>';inherits:false;initial-value:1}
+@property --film-lower-alpha {syntax:'<number>';inherits:false;initial-value:1}
+.brand .film-letter{position:relative;display:inline-block;color:var(--g-light)}
+.brand .film-core{
+ display:inline-block;
+ mask-image:linear-gradient(to bottom,#000 0 32%,rgba(0,0,0,var(--film-upper-alpha,1)) 32% 43%,#000 43% 67%,rgba(0,0,0,var(--film-lower-alpha,1)) 67% 79%,#000 79% 100%);
+ animation:film-projector-core 1.75s linear 1 both;
+}
+.brand .film-letter::before,.brand .film-echo{
+ position:absolute;inset:0;display:block;pointer-events:none;color:var(--g-light);
+ transform-origin:50% 50%;opacity:0;
+ animation-duration:1.75s;animation-timing-function:linear;
+ animation-iteration-count:1;animation-fill-mode:both;
+}
+.brand .film-letter::before{content:'影';clip-path:inset(32% -35% 57% -35%);animation-name:film-projector-upper}
+.brand .film-echo{clip-path:inset(67% -35% 21% -35%);animation-name:film-projector-lower}
+@keyframes film-projector-core{
+ 0%,19%,38%,62%,81%,100%{--film-upper-alpha:1;--film-lower-alpha:1}
+ 23%,29%{--film-upper-alpha:.58;--film-lower-alpha:1}
+ 33%{--film-upper-alpha:.82;--film-lower-alpha:1}
+ 66%,71%{--film-upper-alpha:1;--film-lower-alpha:.64}
+ 76%{--film-upper-alpha:1;--film-lower-alpha:.88}
+}
+@keyframes film-projector-upper{
+ 0%,19%,38%,100%{opacity:0;transform:none;filter:none}
+ 23%{opacity:.48;transform:translateX(-2px) scaleX(1.045);filter:blur(.85px)}
+ 29%{opacity:.42;transform:translateX(-1.4px) scaleX(1.025);filter:blur(.65px)}
+ 33%{opacity:.18;transform:translateX(-.4px);filter:blur(.35px)}
+}
+@keyframes film-projector-lower{
+ 0%,62%,81%,100%{opacity:0;transform:none;filter:none}
+ 66%{opacity:.43;transform:translateX(1.8px) scaleX(1.04);filter:blur(.8px)}
+ 71%{opacity:.37;transform:translateX(1px) scaleX(1.02);filter:blur(.6px)}
+ 76%{opacity:.13;transform:translateX(.3px);filter:blur(.3px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .brand .film-core{animation:none!important;mask-image:none}
+ .brand .film-letter::before,.brand .film-echo{animation:none!important;opacity:0}
+}
+.subtitle{color:#dfc4a3}
+.help-reel{color:var(--g-light)}
+.progress,.progress span{color:var(--g-light);text-shadow:none}
+.progress{border-color:#c6a368;background:#fff5e108;box-shadow:none}
+.timeline{background:linear-gradient(155deg,#fff8ec45,#e9d8c02e);border-bottom-color:#d9c7ac}
+.era-bands{background:#fff9ed73;border-color:#d9c4a4}
+.time-scroll:before{background:#c4a16a}
+.epoch i{border-color:#ae8549;background:#fbf4e7;box-shadow:0 0 0 3px #f6eddf}
+.epoch.active i{background:#d6b67b;border-color:#ae8549;box-shadow:0 0 0 3px #e8d4ae}
+.epoch.active b{color:#80602e}
+.map-paper{border-color:#c6a368;background:#fff9ec9c;box-shadow:0 3px 12px #73532d12}
+.map-viewport{border-color:#d9c39b}
+.photo-marker .pin-photo{border-color:#f2e3c1;box-shadow:0 0 0 2px #c6a368,0 2px 5px #72512b26}
+.photo-marker .pin-tail{background:#c6a368}
+.photo-marker .pin-photo.pin-fallback{background:#f3e6cc;color:#80602e}
+.photo-marker.active .pin-photo{box-shadow:0 0 0 3px #ae8549,0 0 0 5px #e9d5ac}
+.photo-marker.visited .pin-photo{box-shadow:0 0 0 3px #547257,0 2px 5px #72512b26}
+.photo-marker.visited .pin-tail{background:#547257}
+
+
+/* V27 — 輕亮霧金：標題與地圖照片圓框共用單一色票。 */
+:root{--g-light:#F5DEAA}
+.brand{font-weight:500;color:var(--g-light);text-shadow:none}
+.brand .film-echo{color:var(--g-light)}
+.progress{border-color:var(--g-light)}
+.map-paper{border-color:var(--g-light)}
+/* 以細暗邊確保淺金在明亮地圖上仍可辨識；不使用黑色文字陰影。 */
+.photo-marker .pin-photo,.photo-marker.active .pin-photo,.photo-marker.visited .pin-photo{
+ border-color:var(--g-light);
+ box-shadow:0 0 0 1px rgba(111,83,43,.62),0 2px 5px rgba(92,65,32,.18)
+}
+.photo-marker .pin-tail,.photo-marker.visited .pin-tail{background:var(--g-light);box-shadow:1px 1px 0 rgba(111,83,43,.48)}
+.photo-marker.active .pin-photo{box-shadow:0 0 0 1px rgba(111,83,43,.62),0 0 0 4px var(--g-light),0 2px 5px rgba(92,65,32,.18)}
+/* 已集章仍以原有綠色勾勾辨識，不另改圓框色。 */
+
+/* V36 — a soft focus at entry, also reused by V37 periodic replay. */
+.brand .film-letter{animation:film-entry-focus .58s cubic-bezier(.22,.55,.32,1) 1 both}
+@keyframes film-entry-focus{
+ 0%{filter:blur(1.35px);opacity:.86}
+ 48%{filter:blur(.6px);opacity:.97}
+ 100%{filter:none;opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .brand .film-letter{animation:none!important;filter:none;opacity:1}
+}
+
+/* V37 — preserve the V36 animation; reset it briefly before periodic replay. */
+.brand .film-letter.film-reset,
+.brand .film-letter.film-reset .film-core,
+.brand .film-letter.film-reset::before,
+.brand .film-letter.film-reset .film-echo{animation:none!important}
+
+
+/* V39 — 時期與年份共用欄位、共同滑動；不顯示沒有景點的時期。 */
+.time-scroll{display:block;overflow-x:auto;overflow-y:hidden;padding:0 0 6px;min-height:0;scrollbar-width:none;overscroll-behavior-x:contain}
+.time-scroll:before{display:none}
+.timeline-track{position:relative;display:grid;width:100%;min-width:calc(var(--year-count) * 59px);grid-template-columns:repeat(var(--year-count),minmax(59px,1fr));grid-template-rows:31px 43px;row-gap:5px;align-items:start}
+.timeline-track:before{content:"";position:absolute;top:49px;left:calc(50% / var(--year-count));right:calc(50% / var(--year-count));height:2px;background:#c4a16a;pointer-events:none}
+.timeline-period{grid-row:1;display:flex;align-items:center;justify-content:center;align-self:stretch;min-width:0;padding:0 2px;border:1px solid #d9c4a4;border-right:0;background:#fff9ed73;color:#794936;font:750 11px var(--sans);letter-spacing:.03em;white-space:nowrap}
+.timeline-period.first{border-radius:10px 0 0 10px}
+.timeline-period.last{border-right:1px solid #d9c4a4;border-radius:0 10px 10px 0}
+.timeline-period.first.last{border-radius:10px}
+.timeline-period.active{background:#e9d7b680;color:#79562d}
+.timeline-track .epoch{grid-row:2;width:100%;min-width:0;align-self:start;position:relative;z-index:1}
+
+
+/* V40 — retained photo markers and a paper archive navigation menu. */
+.photo-marker .pin-photo.pin-fallback{display:grid;place-items:center}
+.photo-marker .pin-photo img{opacity:1;transition:none!important;animation:none!important}
+.photo-marker.active .pin-photo{border-color:#b47f46!important;box-shadow:0 0 0 1px rgba(111,83,43,.62),0 0 0 3px var(--g-light),0 2px 5px rgba(92,65,32,.18)}
+.help-paper.menu-paper{padding:22px 21px 18px;border-radius:15px;max-height:calc(100dvh - 40px);overflow:auto;background-color:#f6eddf;box-shadow:0 15px 38px #27161045}
+.menu-paper .help-top{padding-bottom:14px;border-bottom:1px solid #c9b79b}
+.menu-paper .help-top small{display:block;font-size:9px;font-weight:650;letter-spacing:.2em;color:#8c7153;margin-bottom:5px}
+.menu-paper .help-top h2{font-size:21px;font-weight:650;letter-spacing:.075em}
+.menu-paper .x{background:#fffcf347;color:#713329;border-color:#c9b79b}
+.archive-menu{display:flex;flex-direction:column;margin:4px 0 0}
+.menu-entry{font:inherit;width:100%;display:flex;align-items:center;gap:13px;text-decoration:none;color:#65372e;text-align:left;padding:15px 1px;border:0;border-bottom:1px solid #c8b69b80;border-radius:0;background:transparent;min-height:66px;cursor:pointer;transition:background-color .16s ease}
+.menu-entry:last-child{border-bottom:0}
+.menu-entry:hover,.menu-entry:focus-visible{background:#ad8a4e12}
+.menu-entry:active{background:#ad8a4e22}
+.menu-icon{width:39px;height:39px;border:1px solid #c4a67b;border-radius:50%;display:grid;place-items:center;flex:none;color:#8b603a;background:#fff8e633}
+.menu-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.menu-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.menu-copy b{font-size:15px;font-weight:650;letter-spacing:.08em}
+.menu-copy small{font-size:11px;line-height:1.4;font-weight:400;color:#82715e;letter-spacing:.015em}
+.menu-arrow{color:#9c805b;flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.menu-paper [hidden]{display:none!important}
+.menu-back{display:inline-flex;align-items:center;gap:6px;margin:13px 0 0;padding:6px 0;border:0;background:transparent;color:#86513d;font-size:12px}
+.menu-paper .rules-body p{margin:10px 0 15px;font-size:13px;line-height:1.85}
+.menu-paper .rules-body .btn{font-size:14px}
+@media(prefers-reduced-motion:reduce){.menu-entry{transition:none}}
+
+
+/* V42: photo collection and compact camera timeline; existing action bar unchanged. */
+/* V43: reserved gallery section for sites without additional photographs. */
+.era-empty{grid-column:1/-1;color:#857665;font:400 12px/1.6 var(--sans);margin:0;padding:7px 0 3px}
+.camera-era-status{color:#857665}
+.era-collection{margin-top:17px;padding-top:13px;border-top:1px solid #d8c7ae}
+.era-collection[hidden],.camera-era[hidden]{display:none!important}
+.era-collection h3,.camera-era h3{margin:0 0 10px;color:#794536;font:650 13px/1.4 var(--sans);display:flex;align-items:center;gap:6px}
+.era-collection h3 svg,.camera-era h3 svg{width:16px;height:16px;flex:none}
+.era-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.era-card{min-width:0;padding:3px 3px 6px;border:1px solid #d8c6aa;border-radius:7px;background:#fff8eb;color:#72533e;text-align:center;font:500 11px/1.4 var(--sans)}
+.era-card[aria-pressed=true]{border-color:#956342;box-shadow:0 0 0 1px #956342;background:#efe1cb;color:#713329}
+.era-card .era-thumb{display:grid;place-items:center;aspect-ratio:4/3;background:#e8dbc6;border-radius:4px;overflow:hidden;margin-bottom:5px;color:#927d66}
+.era-card img{width:100%;height:100%;object-fit:cover;display:block}
+.camera-era{min-width:0;padding:0 0 7px;border-bottom:1px solid #d8c7ae}
+.camera-era h3{margin-bottom:3px}
+.camera-era-track{display:flex;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain;padding:3px 0 4px}
+.camera-era-point{position:relative;flex:1 0 70px;min-height:43px;padding:0 4px;background:transparent;border:0;color:#80654d;font:500 11px/1.3 var(--sans);white-space:nowrap}
+.camera-era-point:before{content:'';position:absolute;top:10px;left:0;right:0;height:1px;background:#c7a984}
+.camera-era-point:first-child:before{left:50%}.camera-era-point:last-child:before{right:50%}
+.camera-era-point i{position:relative;display:block;width:12px;height:12px;border:1.5px solid #b49a73;border-radius:50%;background:#f8efe2;margin:4px auto 6px}
+.camera-era-point[aria-pressed=true]{color:#8b4434;font-weight:700}.camera-era-point[aria-pressed=true] i{background:#8b4434;border-color:#8b4434;box-shadow:0 0 0 3px #e7d0bd}
+.camera-era-status{font:11px/1.4 var(--sans);color:#79543d;margin:3px 0 0}
+@media(max-height:580px){.camera-stage{min-height:100px}.camera-controls{gap:6px;padding-top:8px}.camera-era-point{min-height:35px}.camera-era h3{margin-bottom:0}}
+
+
+/* V45: slightly lighter passport label; preserve all other styles. */
+.top .progress{font-weight:600}
+/* V49: 同年多張影像的選擇，沿用原有紙紋及朱紅配色。 */
+.year-choices{display:grid;gap:6px;max-height:35dvh;overflow-y:auto;overscroll-behavior:contain}
+.year-choices[hidden],#dialogConfirm[hidden]{display:none!important}
+.year-choice{display:grid;gap:4px;text-align:left;padding:10px 12px;border:1px solid #d9c4a4;border-radius:7px;background:#fff8eb;color:#713329;font:500 13px var(--sans)}
+.year-choice small{font-size:11px;color:#857665}
+/* V50: keep photographs visible while the next frame is decoded. */
+#photoBox{overflow:hidden}
+#photoBox .photo-arrive{animation:photo-arrive .18s ease-out both}
+@keyframes photo-arrive{from{opacity:.88}to{opacity:1}}
+#photoBox .photo-placeholder{min-height:130px;background:linear-gradient(125deg,#e7d8c1,#eee3d0);display:block}
+.photo-marker .pin-photo.pin-fallback,.era-card .era-thumb{color:#927d66}
+.photo-marker .pin-photo.pin-fallback svg{width:17px;height:17px;opacity:.55}
+.era-thumb svg{width:20px;height:20px;opacity:.45}
+@media(prefers-reduced-motion:reduce){#photoBox .photo-arrive{animation:none}}
+
+/* V53 — centered, animated archival title and hand-pulled rickshaw. */
+body.intro-open{overflow:hidden}
+.splash-overlay{position:fixed;inset:0;z-index:13000;display:grid;place-items:center;overflow:hidden;background:#602c27;color:var(--g-light);padding:24px;}
+.splash-overlay:before{content:'';position:absolute;inset:0;max-width:510px;margin:auto;background:radial-gradient(ellipse at 42% 30%,#99574845,transparent 70%),linear-gradient(150deg,rgba(118,55,45,.91),rgba(96,44,39,.95)),url('bk.jpg') center/cover;}
+.splash-overlay.is-leaving{animation:splash-exit .38s ease-in both;pointer-events:none}
+.splash-content{position:relative;width:min(100%,365px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;}
+.splash-brand{margin:0;display:flex;justify-content:center;gap:.22em;font:500 clamp(25px,7vw,30px)/1.3 var(--sans);color:var(--g-light);}
+.splash-brand > span{display:inline-block;animation:opening-type 2.65s ease-in-out both;animation-delay:calc(var(--n)*.18s)}
+/* V58: after all four letters develop, replay the main header's film-registration drift once. */
+.splash-brand .film-letter{position:relative;display:inline-block;color:var(--g-light)}
+.splash-brand .film-core{display:inline-block;mask-image:linear-gradient(to bottom,#000 0 32%,rgba(0,0,0,var(--film-upper-alpha,1)) 32% 43%,#000 43% 67%,rgba(0,0,0,var(--film-lower-alpha,1)) 67% 79%,#000 79% 100%);animation:film-projector-core 1.75s linear 3.35s 1 both}
+.splash-brand .film-letter::before,.splash-brand .film-echo{position:absolute;inset:0;display:block;pointer-events:none;color:var(--g-light);transform-origin:50% 50%;opacity:0;animation-duration:1.75s;animation-delay:3.35s;animation-timing-function:linear;animation-iteration-count:1;animation-fill-mode:both}
+.splash-brand .film-letter::before{content:'影';clip-path:inset(32% -35% 57% -35%);animation-name:film-projector-upper}
+.splash-brand .film-echo{clip-path:inset(67% -35% 21% -35%);animation-name:film-projector-lower}
+@media(prefers-reduced-motion:reduce){.splash-brand .film-core{animation:none!important;mask-image:none}.splash-brand .film-letter::before,.splash-brand .film-echo{animation:none!important;opacity:0}}
+
+.splash-subtitle{margin:12px 0 0;font:400 10px/1.5 var(--sans);letter-spacing:.22em;color:var(--g-light);opacity:.85;animation:opening-fade .8s .45s both}
+.splash-scene{width:min(100%,240px);margin:0 0 22px;animation:opening-fade .32s ease-out both}
+.rickshaw-svg{width:100%;height:auto;display:block;overflow:visible;color:var(--g-light);}
+.splash-loading{width:110px;height:1px;margin-top:26px;background:#f5deaa36;overflow:hidden;position:relative;}
+.splash-loading:after{content:'';position:absolute;left:0;right:auto;top:0;bottom:0;width:42%;background:linear-gradient(90deg,transparent,var(--g-light),transparent);animation:opening-light 1.65s ease-in-out infinite;}
+.splash-ready .splash-loading:after{width:100%;background:var(--g-light);animation:none;}
+.splash-loading-label{margin:13px 0 0;color:var(--g-light);opacity:.72;font:400 9px/1.5 var(--sans);letter-spacing:.24em;}
+.splash-notice{position:absolute;top:100%;margin-top:15px;max-width:100%;font:400 12px/1.6 var(--sans);color:var(--g-light);}
+.splash-notice[hidden],.splash-retry[hidden]{display:none!important}
+.splash-retry{margin-top:8px;padding:7px 18px;border:1px solid #f5deaa85;border-radius:5px;color:var(--g-light);background:transparent;font:400 12px var(--sans);cursor:pointer;}
+.splash-failed .splash-loading:after{animation:none;opacity:.25}
+.splash-error-title{font-size:16px;font-weight:500;letter-spacing:.04em;margin:4px 0 7px;}
+.splash-error-icon{display:block;margin:0 auto 5px;opacity:.9;}
+.splash-error-icon[hidden],.splash-error-title[hidden]{display:none!important;}
+.splash-failed .splash-notice{position:static;width:100%;margin-top:16px;padding:0 8px;box-sizing:border-box;font-size:13px;line-height:1.65;}
+.splash-failed .splash-retry{min-height:44px;margin-top:12px;padding:8px 24px;}
+.splash-failed .splash-scene{width:min(100%,205px);margin-bottom:12px;}
+.splash-failed .splash-loading-label{display:none;}
+@media(max-height:540px){.splash-failed .splash-scene{width:140px;margin-bottom:6px}.splash-failed .splash-loading{margin-top:10px}.splash-failed .splash-notice{margin-top:8px}}
+@keyframes opening-type{0%{opacity:0;filter:blur(7px);transform:translateY(2px)}34%{opacity:.32;filter:blur(4.2px);transform:translateY(1px)}68%{opacity:.82;filter:blur(1.5px);transform:none}100%{opacity:1;filter:none;transform:none}}
+@keyframes opening-fade{from{opacity:0}to{opacity:1}}
+@keyframes opening-light{0%{transform:translateX(-110%)}100%{transform:translateX(350%)}}
+@keyframes splash-exit{to{opacity:0;visibility:hidden}}
+@media(max-height:430px){.splash-scene{width:190px;margin:0 0 12px}.splash-brand{font-size:24px}.splash-loading{margin-top:16px}.splash-subtitle{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.splash-brand span,.splash-subtitle,.splash-scene,.splash-loading:after,.splash-overlay.is-leaving{animation:none}.splash-overlay.is-leaving{opacity:0;visibility:hidden}}
+
+/* V54 — the rickshaw carries three eras instead of a passenger. */
+.rickshaw-era{font:400 20px var(--sans);letter-spacing:2px;fill:currentColor;stroke:none;text-anchor:middle;opacity:0;animation:rickshaw-era-cycle 4.2s linear infinite both;animation-delay:calc(var(--era)*1.4s)}
+@keyframes rickshaw-era-cycle{0%{opacity:0;transform:translateY(1px)}7%{opacity:1;transform:translateY(0)}26.5%{opacity:1;transform:translateY(0)}33.333%{opacity:0;transform:translateY(-1px)}100%{opacity:0;transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.rickshaw-era{animation:none;opacity:0}.rickshaw-era:first-child{opacity:1}}
+
+/* V65: 中華商場安全提醒，歷史圖記不增加其他標記。 */
+.market-reminder{display:flex;align-items:flex-start;gap:8px;margin:8px 0 10px;padding:10px 11px;border:1px solid #d9c7aa;border-radius:8px;background:#f5ebdb;color:#79634d;font:400 12px/1.75 var(--sans)}
+.market-reminder[hidden]{display:none!important}.market-reminder svg{width:17px;height:17px;flex:none;margin-top:3px;color:#946d45}.market-reminder strong{display:block;color:#79513c;font-weight:600;margin-bottom:2px}.market-reminder p{margin:0}
+/* V68 — title and historical notes are separate; stamps never overlap names. */
+.sheet-head{align-items:flex-start;gap:9px;padding-bottom:10px}
+.sheet-heading{flex:1;min-width:0}
+.sheet-heading h2{font-size:clamp(20px,5.8vw,24px);line-height:1.3;letter-spacing:.025em;overflow-wrap:anywhere}
+.sheet-head .x{flex:0 0 36px;width:36px;height:36px;margin-top:3px}
+/* V70: keep the heading compact; place context in the photo metadata. */
+.sheet-head{padding-bottom:9px}
+.actions{padding:7px 19px 8px;gap:10px}
+.actions .btn{min-height:44px;padding:7px 8px;font-size:14px;line-height:1.35}
+.sheet-scroll .now{font:400 11px/1.65 var(--sans);margin:4px 0 8px;overflow-wrap:anywhere}
+.sheet-scroll .now[hidden]{display:none}
+.stamp-cell{min-height:136px;display:grid;grid-template-rows:auto 70px 1fr;gap:5px;align-items:center;justify-items:center;padding:9px 8px;text-align:center}
+.stamp-cell small{justify-self:start;white-space:nowrap}
+.stamp-cell b{grid-row:3;align-self:center;line-height:1.35;overflow-wrap:anywhere;position:relative}
+.stamp-cell .imprint{grid-row:2;position:relative;top:auto;right:auto;align-self:center;width:65px;height:65px}
+
+/* V75: reading gate and optional local library emblem */
+.notice-overlay{position:fixed;inset:0;z-index:14000;background:#2b1a14b5;display:grid;place-items:center;padding:18px;color:#655748}.notice-overlay[hidden]{display:none!important}.notice-paper{width:min(100%,440px);max-height:calc(100dvh - 36px);display:flex;flex-direction:column;min-height:0;background:#f5eee0 url('bk.jpg') center/cover;border:1px solid #c8b496;border-radius:19px;padding:19px;box-shadow:0 15px 50px #24150d60}.notice-paper small{color:#947b58;letter-spacing:.17em;font-size:10px}.notice-paper h2{font-size:25px;color:#803d30;margin:5px 0}.notice-paper .notice-sub{font-size:13px;margin:0 0 12px;color:#897660}.notice-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;border-block:1px solid #cfbfa4;padding:8px 5px 12px;touch-action:pan-y}.notice-scroll h3{font:650 14px/1.4 var(--sans);color:#803d30;margin:17px 0 5px}.notice-scroll p{white-space:pre-line;font:400 13px/1.8 var(--sans);margin:8px 0}.notice-footer{flex:none;padding-top:10px;text-align:center}.notice-footer p{font-size:11px;margin:0 0 8px;color:#897660}.notice-footer button{width:100%;min-height:44px}.dialog-card p{white-space:pre-line}.library-emblem{width:26px;height:26px;flex:none;background:var(--g-light);mask:url('tpml-logo.png') center/contain no-repeat;-webkit-mask:url('tpml-logo.png') center/contain no-repeat}.library-emblem[hidden]{display:none!important}.header-tools:has(.library-emblem:not([hidden])){gap:4px}.top:has(.library-emblem:not([hidden])) .brand{font-size:clamp(17px,5.5vw,23px)}.top:has(.library-emblem:not([hidden])) .subtitle{font-size:clamp(6px,1.9vw,9px);letter-spacing:.07em}
+
+/* V77: smaller translucent black notices, gold titles, warm-white text. */
+.notice-overlay,.dialog{background:rgba(16,14,12,.25);padding:12px;}
+.notice-paper,.dialog-card{width:min(82vw,302px);max-width:100%;max-height:min(49dvh,360px);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:rgba(20,18,16,.90);border:1px solid rgba(237,211,158,.46);border-radius:12px;padding:13px 15px 12px;box-shadow:0 7px 24px #0004;color:#fff6e5;}
+.notice-paper small{display:none}
+.notice-paper h2,.dialog-card h3{font:600 18px/1.35 var(--serif);letter-spacing:.04em;color:#f0d69f;margin:0 0 5px;flex:none}
+.notice-paper .notice-sub{color:#e6d6b9;font:400 11px/1.4 var(--sans);margin:0 0 8px;flex:none}
+.notice-scroll,.dialog-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a88b55 #ffffff0a;}
+.notice-scroll{border-block:1px solid #e5ce9e45;padding:5px 5px 7px 0;flex:1 1 auto;}
+.notice-scroll h3{color:#f0d69f;font:600 12px/1.5 var(--sans);margin:11px 0 3px}
+.notice-scroll p,.dialog-card p{font:400 13px/1.65 var(--sans);color:#fff6e5;margin:4px 0 8px;white-space:pre-line;overflow-wrap:anywhere;}
+.notice-footer{padding-top:7px;flex:none}.notice-footer p{color:#dfcda8;font:400 11px/1.4 var(--sans);margin:0 0 6px}
+.dialog-actions{margin-top:8px;gap:7px;flex:none;}
+.notice-footer .btn,.dialog-actions .btn{height:auto;min-height:44px;padding:6px 7px;line-height:1.3;font-size:12px;font-weight:600;border:1px solid #d9c08a85;border-radius:7px;background:#ffffff08;color:#fff3da;box-shadow:none;white-space:normal;}
+.notice-footer .btn.primary,.dialog-actions .btn.primary{background:#dfc48b;border-color:#dfc48b;color:#2a2117;}
+.notice-footer .btn:disabled{background:#ffffff0b;color:#bdb5a5;border-color:#b5a27a55;opacity:1;cursor:default;}
+.dialog-card:has(.year-choices:not([hidden])){max-height:min(65dvh,440px)}
+.dialog-card .year-choices{max-height:none;overflow:visible;}
+.dialog-card .year-choice{background:#ffffff0b;color:#fff6e5;border-color:#dbc28b65;}.dialog-card .year-choice strong{color:#fff6e5}.dialog-card .year-choice small{color:#e2cfae}
+@media(max-height:540px){.notice-paper,.dialog-card{max-height:65dvh;padding:10px 12px}.notice-footer .btn,.dialog-actions .btn{min-height:40px}}
+
+
+/* V80: unobtrusive library signature, translucent advisory cards */
+.top:has(.library-emblem:not([hidden])){padding-bottom:12px;padding-right:48px}
+.top:has(.library-emblem:not([hidden])) .brand{font-size:clamp(20px,6vw,25px)}
+.top:has(.library-emblem:not([hidden])) .subtitle{font-size:9px;letter-spacing:.13em}
+.top .library-emblem{position:absolute;right:14px;bottom:12px;width:20px;height:17px;pointer-events:none;opacity:.95}
+@media(max-width:370px){.top:has(.library-emblem:not([hidden])){padding-right:39px}.top:has(.library-emblem:not([hidden])) .brand{font-size:20px}.top:has(.library-emblem:not([hidden])) .subtitle{font-size:8px;letter-spacing:.07em}.top .library-emblem{right:11px;bottom:12px;width:19px;height:17px}}
+.notice-overlay,.dialog{background:rgba(0,0,0,.08)}
+.notice-paper,.dialog-card{background:rgba(0,0,0,.60);border:1px solid #e2cca355;box-shadow:0 5px 18px #0002;max-height:min(48dvh,350px)}
+.notice-paper h2,.dialog-card h3{font-size:16px}.notice-paper h2::before{content:'⚠ ';color:#f1d69e}.gps-intro h3::before{content:'⌖ ';color:#f1d69e}
+.notice-scroll h3::before{content:attr(data-icon) ' ';color:#f1d69e}.notice-emphasis{font-weight:650;color:#f1d69e}
+.notice-footer .btn.primary,.dialog-actions .btn.primary{background:#f1d69e12;color:#f1d69e;border-color:#f1d69eaa}
+.notice-paper .notice-sub[hidden]{display:none}
+.sheet{min-height:0;max-height:calc(100% - var(--header-timeline-height,220px) - 6px)}
+
+/* V82: frameless dark subtitle notices and gentle fade */
+.notice-paper,.dialog-card{background:rgba(0,0,0,.85);border:0;box-shadow:0 5px 18px #0002;border-radius:12px}
+.notice-scroll{border:0}
+.notice-footer .btn,.dialog-actions .btn{border:0;background:transparent;color:#fff6e5;box-shadow:none}
+.notice-footer .btn.primary,.dialog-actions .btn.primary{border:0;background:transparent;color:#f5deaa}
+.notice-footer .btn:disabled{border:0;background:transparent;color:#99918a}
+.dialog-card .year-choice{border:0}
+.notice-overlay:not([hidden]),.dialog.open{animation:cxNoticeFade .5s ease-out both}
+@keyframes cxNoticeFade{from{opacity:0}to{opacity:1}}
+.top .library-emblem{pointer-events:auto;cursor:pointer;border:0;padding:0;isolation:isolate}
+.top .library-emblem:focus-visible{outline:2px solid #f5deaa;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.notice-overlay:not([hidden]),.dialog.open{animation:none}}
+
+/* V83 — paper-textured secondary windows, restrained icons and two-way dissolve. */
+.notice-overlay,.dialog,.help-overlay,.passport-overlay{background:rgba(36,25,18,.15);opacity:0;visibility:hidden;pointer-events:none;animation:none!important;transition:opacity .28s ease-in,visibility 0s linear .28s}
+.notice-overlay,.notice-overlay[hidden]{display:grid!important}
+.dialog,.help-overlay,.passport-overlay{display:flex}
+.notice-overlay:not([hidden]),.dialog.open,.help-overlay.open,.passport-overlay.open{opacity:1;visibility:visible;pointer-events:auto;animation:none!important;transition:opacity .46s ease-out,visibility 0s}
+.notice-paper,.dialog-card{background:#f6eddf;background-image:linear-gradient(rgba(250,244,232,.55),rgba(250,244,232,.55)),url('bk.jpg');background-size:100% 100%,cover;background-position:center;border:0;border-radius:12px;box-shadow:0 5px 22px #36231426;color:#44382d;padding:15px 16px 12px;max-height:min(48dvh,350px)}
+.notice-paper h2,.dialog-card h3{font-size:16px;font-weight:650;color:#783b30;letter-spacing:.025em;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.notice-paper .notice-sub{color:#79634e}
+.notice-scroll{border:0;padding:2px 4px 3px 0}
+.notice-scroll,.dialog-scroll{scrollbar-color:#ad9876 #e3d6bf55}
+.notice-scroll h3{color:#78523a;font-size:13px;font-weight:700;margin:9px 0 4px;display:flex;align-items:center;gap:5px}
+.notice-scroll p,.dialog-card p{color:#493d32;font-size:13px;line-height:1.7}
+.notice-emphasis{font-weight:750;color:#813e32}
+.notice-footer p{color:#77634d}
+.notice-footer .btn,.dialog-actions .btn{border:0;border-radius:6px;color:#6c5540;background:transparent;box-shadow:none;font-size:12px}
+.notice-footer .btn.primary,.dialog-actions .btn.primary{background:#803d30;color:#fff5e4;border:0;font-weight:650}
+.notice-footer .btn:disabled{background:#e5d9c5;color:#8c7d69;opacity:1}
+.dialog-card .year-choice{background:#fffaf058;border:0;border-bottom:1px solid #c9b89d70;color:#493d32}
+.dialog-card .year-choice strong{color:#783b30}.dialog-card .year-choice small{color:#79634e}
+.help-paper.menu-paper,.passport-paper{border:0}
+/* Monochrome line icons; no platform-specific emoji rendering. */
+.notice-paper h2::before,.notice-scroll h3::before,.dialog-card h3::before{content:'';display:inline-block;width:17px;height:17px;flex:0 0 17px;background:currentColor;mask:var(--notice-icon) center/contain no-repeat;-webkit-mask:var(--notice-icon) center/contain no-repeat;color:#906b45}
+.notice-paper h2{--notice-icon:var(--ico-warning)}
+.notice-scroll h3{--notice-icon:var(--ico-message)}
+.notice-scroll h3[data-icon="⌖"]{--notice-icon:var(--ico-pin)}
+.dialog-card h3{--notice-icon:var(--ico-info)}
+.dialog[data-kind="gps"] h3{--notice-icon:var(--ico-pin)}
+.dialog[data-kind="camera"] h3{--notice-icon:var(--ico-camera)}
+.dialog[data-kind="archive"] h3{--notice-icon:var(--ico-book)}
+.dialog[data-kind="warning"] h3{--notice-icon:var(--ico-warning)}
+.dialog[data-kind="success"] h3{--notice-icon:var(--ico-check)}
+@media(max-height:540px){.notice-paper,.dialog-card{max-height:65dvh;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.notice-overlay,.dialog,.help-overlay,.passport-overlay{transition:none!important}}
+
+:root{--ico-warning:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203%202.5%2020h19L12%203Z%20M12%209v5m0%203h.01%22/%3E%3C/svg%3E");--ico-pin:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2010c0%206-8%2011-8%2011S4%2016%204%2010a8%208%200%201%201%2016%200Z%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%222.5%22/%3E%3C/svg%3E");--ico-message:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h16v12H9l-5%204V4Z%20M8%208h8m-8%204h5%22/%3E%3C/svg%3E");--ico-info:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%2011v5m0-8h.01%22/%3E%3C/svg%3E");--ico-camera:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%207h4l2-3h6l2%203h4v13H3z%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213%22%20r%3D%224%22/%3E%3C/svg%3E");--ico-book:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%205h6l3%202%203-2h6v15h-6l-3%202-3-2H3z%20M12%207v15%22/%3E%3C/svg%3E");--ico-check:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22m7%2012%203%203%207-7%22/%3E%3C/svg%3E");--ico-chevron-down:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22/%3E%3C/svg%3E");}
+
+/* V84 — clean paper notices, tactile buttons and a quiet, persistent scroll indicator. */
+.notice-paper,.dialog-card{padding:16px 17px 14px;gap:0}
+.notice-paper{width:min(90vw,380px);max-height:min(72dvh,560px);padding:18px 18px 16px;border-radius:16px}
+.notice-paper h2,.dialog-card h3{margin:0 0 10px;line-height:1.4}
+.notice-paper h2{font-size:18px}
+.notice-scroll-wrap{position:relative;display:flex;flex:1 1 auto;min-height:0;overflow:hidden;padding-right:0}
+.notice-scroll{flex:1 1 auto;min-width:0;padding:0 9px 2px 0;scrollbar-width:thin;scrollbar-color:#a88b61 transparent;outline:none!important;border:0;box-shadow:none}
+.notice-scroll::-webkit-scrollbar,.dialog-scroll::-webkit-scrollbar{width:4px}.notice-scroll::-webkit-scrollbar-thumb,.dialog-scroll::-webkit-scrollbar-thumb{background:#a88b61;border-radius:8px}.notice-scroll::-webkit-scrollbar-track,.dialog-scroll::-webkit-scrollbar-track{background:transparent}
+.notice-scroll:focus,.notice-scroll:focus-visible,.dialog-scroll:focus,.dialog-scroll:focus-visible{outline:none!important;box-shadow:none;border:0}
+.notice-scroll h3{margin:11px 0 5px;line-height:1.5}
+.notice-scroll h3:first-child{margin-top:2px}
+.notice-scroll p{margin:0 0 8px;line-height:1.65;white-space:pre-line}
+.notice-scroll p:last-child{margin-bottom:2px}
+.dialog-scroll{padding:0 2px;scrollbar-width:thin;scrollbar-color:#a88b61 transparent}
+.dialog-card p{margin:0 0 3px;line-height:1.65}
+.notice-footer{padding-top:11px}
+.notice-footer p{margin:0 0 9px;font-size:12px;color:#7b6449;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:650;letter-spacing:.02em}
+#noticeHint{min-height:22px}
+#noticeHint::after{content:'';width:11px;height:11px;flex:none;background:currentColor;mask:var(--ico-chevron-down) center/contain no-repeat;-webkit-mask:var(--ico-chevron-down) center/contain no-repeat;animation:noticeHintBob 1.2s ease-in-out infinite}
+#noticeHint[data-state='done']::after{display:none}
+.notice-footer .btn,.dialog-actions .btn{border:1px solid #bda88d;border-radius:8px;min-height:46px;padding:8px 10px;background:#fffaf14d;color:#6c5540;font-size:13px;font-weight:600;box-shadow:none}
+.notice-footer .btn.primary,.dialog-actions .btn.primary{border:1px solid #803d30;background:#803d30;color:#fff5e4;font-weight:650}
+.notice-footer .btn:disabled{border:1px solid #cdbda5;background:#e5d9c5;color:#8c7d69;opacity:1;cursor:default}
+.notice-footer .btn:focus-visible,.dialog-actions .btn:focus-visible{outline:2px solid #ac9374;outline-offset:2px}
+.dialog-actions .btn:not(:disabled):active,.notice-footer .btn:not(:disabled):active{filter:brightness(.94)}
+.dialog-card .year-choice{border:1px solid #c9b89d;border-radius:7px;background:#fffaf058}
+.menu-back{border:1px solid #c9b89d;border-radius:7px;padding:7px 11px;min-height:36px}
+@keyframes noticeHintBob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media(max-height:540px){.notice-paper{width:min(92vw,390px);max-height:min(78dvh,600px);padding:14px 14px 12px}.dialog-card{padding:11px 13px 10px}.notice-footer .btn,.dialog-actions .btn{min-height:44px}}
+
+
+/* V88 — restore V84 light paper palette, keep V85 native scrollbar. */
+.notice-scroll,.dialog-scroll{background:transparent;outline:none!important;border:0;box-shadow:none}
+
+
+/* V89: unique collectible stamp artwork, loaded only when earned and the passport is opened. */
+.stamp-cell{grid-template-rows:auto 85px 1fr;min-height:151px}
+.stamp-cell.stamped .imprint.has-art{width:80px;height:85px;min-width:80px;border:0;box-shadow:none;background:none;transform:none;gap:1px}
+.stamp-cell .imprint.has-art img{display:block;width:74px;height:74px;object-fit:contain}
+.stamp-cell .imprint.has-art em{font-size:10px;color:#8b382d;line-height:1}
+
+/* V91: adaptive sheet and platform-neutral controls */
+.first-load-hint{font:400 11px/1.5 var(--sans);color:var(--g-light);opacity:.8;margin:9px 0 0;letter-spacing:.06em}
+.first-load-hint[hidden],.splash-failed .first-load-hint{display:none!important}
+.sheet{transition:transform .25s ease,height .24s ease,max-height .24s ease}
+.sheet.expanded{height:calc(100% - 10px);max-height:calc(100% - 10px);min-height:0}
+.sheet .sheet-grip{appearance:none;-webkit-appearance:none;display:block;width:76px;height:24px;min-height:24px;margin:0 auto;padding:0;border:0;background:transparent;position:relative;touch-action:none;border-radius:0}
+.sheet-grip:after{content:'';position:absolute;left:15px;right:15px;top:9px;height:4px;background:#c3b198;border-radius:9px}
+.sheet-head{touch-action:none;align-items:center!important}
+.sheet-head #closeSheet{appearance:none;-webkit-appearance:none;display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;margin:0;line-height:1;align-self:center;box-sizing:border-box}
+#closeSheet svg{display:block;width:23px;height:23px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+#navigation{display:flex;align-items:center;justify-content:center;gap:6px}
+#navigation svg,.nav-arrow{display:inline-block;width:17px;height:17px;flex:none;vertical-align:-3px;stroke:currentColor;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round;margin-right:3px}
+/* V92: photo size remains identical at either sheet height. */
+/* V91: follow the finger; animate only after release. */
+.sheet{height:min(64dvh,560px,calc(100% - var(--header-timeline-height,220px) - 6px));max-height:none;transition:transform .25s ease,height .28s cubic-bezier(.2,.75,.25,1)}
+.sheet.expanded{max-height:none}
+
+.sheet.dragging{height:var(--drag-height)!important;max-height:none!important;min-height:0!important;transition:none!important;will-change:height}
+/* V95: free resting height; release never snaps to either end. */
+.sheet.positioned{height:clamp(min(64dvh,560px,calc(100% - var(--header-timeline-height,220px) - 6px)),var(--drag-height),calc(100% - 10px));max-height:none;min-height:0}
+.sheet.positioned.dragging{transition:none!important}
+.sheet .sheet-grip{cursor:ns-resize;flex-shrink:0}
+.sheet-grip:after{transition:background .18s ease,transform .18s ease}
+.sheet.dragging .sheet-grip:after{background:#9d7951;transform:scaleX(1.12)}
+/* V93: share vertical gestures between the content and the sheet. */
+.sheet .sheet-scroll{touch-action:pan-x pinch-zoom;overscroll-behavior-y:contain}
+.sheet:not(.expanded) .sheet-grip:before{content:'';position:absolute;right:1px;top:8px;width:5px;height:5px;border-top:1px solid #a68c68;border-left:1px solid #a68c68;transform:rotate(45deg)}
+.sheet.expanded .sheet-grip:before{content:'';position:absolute;right:1px;top:6px;width:5px;height:5px;border-bottom:1px solid #a68c68;border-right:1px solid #a68c68;transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+
+
+/* V94: optional camera reminder, consistent with the paper dialog. */
+.camera-reminder-option{display:flex;align-items:center;gap:8px;color:#6c5540;font-size:13px;min-height:32px;margin-top:8px;cursor:pointer;flex-shrink:0;}
+.camera-reminder-option[hidden]{display:none!important;}
+.camera-reminder-option input{appearance:auto;-webkit-appearance:auto;width:17px;height:17px;accent-color:#803d30;margin:0;flex:0 0 17px;}
+.notice-scroll h3[data-icon="warning"]{--notice-icon:var(--ico-warning)}
+
+/* V100: separate personal achievement from actual gift availability. */
+.gift-eligibility-row{margin-bottom:8px}
+#giftEligibilityRow[data-qualified="true"] #giftEligibilityText{color:#526b46;font-weight:650}
+#giftEligibilityRow[data-qualified="false"] #giftEligibilityText{color:#806d55;font-weight:650}
+#giftEligibilityProgress{font-size:12px!important}
+#giftRulesCopy{white-space:pre-line}
+#dialog[data-kind="gift-achievement"] #dialogCancel{display:none}
+#dialog[data-kind="gift-achievement"] #dialogConfirm{width:100%}
+#dialog[data-kind="gift-achievement"] .dialog-actions{display:flex}
+#dialog[data-kind="gift-achievement"] h3{--notice-icon:var(--ico-check)}
+#dialog[data-kind="gift-achievement"] #dialogText{white-space:pre-line}
+/* V99: gift eligibility and live status in the game rules. */
+.gift-rules{border-top:1px solid #c9b79b;margin:5px 0 16px;padding-top:15px}
+.gift-rules h3{margin:0;color:#783b30;font-size:15px;letter-spacing:.04em;font-weight:650}
+.menu-paper .gift-rules p{margin:8px 0 12px}
+.gift-status-row{display:flex;align-items:center;gap:12px;border:1px solid #c9b79b;border-radius:8px;padding:10px 12px;background:#fff8e638;color:#65372e}
+.gift-status-row .menu-copy b{font-size:13px}.gift-status-row .menu-copy small{font-size:13px}
+#giftStatusRow[data-stock="available"] #giftStatusText{color:#526b46;font-weight:650}#giftStatusRow[data-stock="soldout"] #giftStatusText{color:#943e32;font-weight:650}#dialog[data-kind="gift"] #dialogCancel{display:none}#dialog[data-kind="gift"] #dialogConfirm{width:100%}#dialog[data-kind="gift"] .dialog-actions{display:flex} 
+
+/* V105-AR: gift rules first; guide retains existing paragraph styling. */
+#menuRulesBody .gift-rules{border-top:0;padding-top:5px}
+#menuRulesBody .walk-guide{border-top:1px solid #c9b79b;margin:5px 0 16px;padding-top:15px}
+#menuRulesBody .walk-guide h3{margin:0;color:#783b30;font-size:15px;letter-spacing:.04em;font-weight:650}
+/* V104-AR: independent first-entry gift instructions, scoped to this dialog only. */
+#dialog[data-kind="gift-welcome"] #dialogCancel{display:none}
+#dialog[data-kind="gift-welcome"] #dialogConfirm{width:100%}
+#dialog[data-kind="gift-welcome"] .dialog-card{max-height: min(80dvh,460px)}
+#dialog[data-kind="gift-welcome"] h3{font-size:19px;justify-content:center;--notice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C3 8 5 0 9 4l3 4M12 8c9 0 7-8 3-4z'/%3E%3C/svg%3E")}
+#dialog[data-kind="gift-welcome"] #dialogText{text-align:center;font-size:15px;line-height:1.8;white-space:pre-line}
+#dialog[data-kind="gift-welcome"] #dialogText .notice-emphasis{color:#853a2c;font-weight:750}
+#dialog[data-kind="gift-welcome"] #dialogText .gift-welcome-emphasis{display:block;font-size:clamp(19px,5.5vw,24px);line-height:1.4;margin:2px 0}
+#dialog[data-kind="gift-welcome"] #dialogConfirm{font-size:14px;min-height:44px}
+
+/* V102-AR: scoped refinements for AR, no change to existing layout. */
+#dialog[data-kind="ar-safety"] h3{--notice-icon:var(--ico-warning);font-size:18px}
+#dialog[data-kind="ar-safety"] #dialogText{font-size:15px;white-space:pre-line}
+#dialog[data-kind="gift-achievement"] h3{line-height:1.45}
+.ar-lock-panel p{max-width:100%;overflow-wrap:anywhere}
+/* V101-AR additions only: no changes to header, map layout, sheet size, or GPS styles. */
+.photo-marker .pin-photo.ar-locked{display:grid;place-items:center;background:#853a2c;color:#f4dfb1}
+.photo-marker .pin-photo.ar-locked svg{width:72%;height:72%;display:block}
+.photo-marker .pin-photo img.ar-pin-reveal{animation:ar-photo-fade .8s ease-out both!important}
+#photoBox .ar-photo-reveal{animation:ar-photo-fade .8s ease-out both!important}
+@keyframes ar-photo-fade{from{opacity:0}to{opacity:1}}
+.ar-lock-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:164px;height:var(--ar-panel-height,clamp(164px,47vw,270px));padding:8px 12px;color:var(--wine);text-align:center;line-height:1.45;background:#eadbc1}
+.ar-lock-panel svg{width:30px;height:30px;flex:none;color:var(--wine)}
+.ar-lock-panel p{margin:0;font-size:14px;font-weight:600}
+.ar-lock-panel button{background:var(--wine);color:#fff1d8;border:1px solid #853a2c;border-radius:9px;min-height:44px;padding:8px 28px;font-size:15px;letter-spacing:.06em;font-weight:650}
+#sheet .ar-sealed{opacity:.63;cursor:pointer}
+#sheet.ar-locked-sheet #sheetState{display:none}
+#arOverlay{position:fixed;inset:0;z-index:30000;background:#211a15;display:block}
+#arOverlay[hidden]{display:none!important}
+#arOverlay iframe{display:block;border:0;width:100%;height:100%;background:#211a15}
+#dialog[data-kind="ar-info"] #dialogCancel{display:none}
+#dialog[data-kind="ar-info"] #dialogConfirm{width:100%}
+@media(prefers-reduced-motion:reduce){.photo-marker .pin-photo img.ar-pin-reveal,#photoBox .ar-photo-reveal{animation:none!important}}
+</style></head><body class="intro-open">
+<section class="splash-overlay" id="splashOverlay" aria-label="城西尋影開場" role="status">
+ <div class="splash-content">
+  <div class="splash-scene"><svg class="rickshaw-svg" id="openingRickshaw" viewBox="0 0 340 198" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <defs><linearGradient id="openingGround"><stop stop-color="#F5DEAA" stop-opacity="0"/><stop offset=".18" stop-color="#F5DEAA" stop-opacity=".35"/><stop offset=".82" stop-color="#F5DEAA" stop-opacity=".35"/><stop offset="1" stop-color="#F5DEAA" stop-opacity="0"/></linearGradient></defs>
+ <path d="M19 177H321" stroke="url(#openingGround)" stroke-width=".85"/>
+ <path d="M27 184H313" stroke="url(#openingGround)" stroke-width=".65" stroke-dasharray="15 17 3 19" stroke-dashoffset="0" id="openingRoad"/>
+ <!-- Far wheel, set slightly back for legibility. -->
+ <g transform="translate(93 141)" opacity=".44" stroke-width="1.1"><circle r="34"/><g class="opening-wheel"><path d="M0 -33V33 M-33 0H33 M-23 -23L23 23 M23 -23L-23 23"/></g></g>
+ <!-- Carriage and canopy, with shafts extending to the puller. -->
+ <g stroke-width="1.65">
+  <path d="M67 108Q65 80 66 54Q76 29 108 27Q139 27 153 49L157 54H67"/>
+  <path d="M81 53Q83 31 108 27M105 53Q110 32 108 27M129 53Q128 34 119 29" stroke-width=".85" opacity=".7"/>
+  <path d="M70 55V107M151 54V111" stroke-width="1.2"/>
+  <path d="M70 98H101V111H148L159 123L153 136H81Q67 125 70 98Z" fill="#773a30"/>
+  <path d="M77 103H96M81 129H145M157 123L185 123L193 112" stroke-width="1.1"/>
+  <path d="M148 116L259 105Q265 105 266 108"/><path d="M151 123L260 112" opacity=".65" stroke-width="1.1"/>
+ </g>
+ <!-- The eras travel in the passenger seat: one at a time, in chronological order. -->
+ <g><text class="rickshaw-era" style="--era:0" x="111" y="86">清代</text><text class="rickshaw-era" style="--era:1" x="111" y="86">日治</text><text class="rickshaw-era" style="--era:2" x="111" y="86">民國</text></g>
+ <!-- Near wheel, rim and spokes rotate clockwise. -->
+ <g transform="translate(119 141)"><circle r="35.5" fill="#72372e" stroke-width="1.9"/><circle r="32.3" stroke-width=".75" opacity=".65"/><g class="opening-wheel" stroke-width=".83" opacity=".83"><path d="M0 -32V32" transform="rotate(0)"/><path d="M0 -32V32" transform="rotate(30)"/><path d="M0 -32V32" transform="rotate(60)"/><path d="M0 -32V32" transform="rotate(90)"/><path d="M0 -32V32" transform="rotate(120)"/><path d="M0 -32V32" transform="rotate(150)"/></g><circle r="3.5" fill="#773a30" stroke-width="1.5"/></g>
+ <!-- Walking puller: alternating stance and swing phases; feet meet the ground. -->
+ <g stroke-width="1.9" opacity=".63"><path class="opening-leg" d="M245 120L257 147L271 175L279 175"/></g>
+ <g stroke-width="2.15"><path class="opening-leg" d="M245 120L230 146L220 175L228 175"/></g>
+ <g id="openingPullerBody" stroke-width="2"><circle cx="250" cy="66" r="8.5"/><path d="M249 74L247 82L245 120"/><path id="openingPullerArms" d="M247 84L263 97L259 109M247 84L244 101L259 112"/><path d="M245 61Q250 55 257 61" stroke-width=".8" opacity=".7"/></g>
+</svg></div>
+  <h1 class="splash-brand" aria-label="城西尋影"><span style="--n:0">城</span><span style="--n:1">西</span><span style="--n:2">尋</span><span class="film-letter" style="--n:3"><span class="film-core">影</span><span class="film-echo" aria-hidden="true">影</span></span></h1>
+  <p class="splash-subtitle">OLD TAIPEI · LOST FRAMES</p>
+  <div class="splash-loading" aria-hidden="true"></div><p class="splash-loading-label">LOADING</p><p id="firstLoadHint" class="first-load-hint" hidden>第一次加載會較慢，請稍等。</p>
+  <div class="splash-notice" id="splashNotice" hidden><svg class="splash-error-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" hidden><path d="M3 3l18 18M2 8.8a16 16 0 0 1 4-2.5M10.5 5.1a16 16 0 0 1 11.5 3.7M5 12a11 11 0 0 1 4.3-2.3M14 9.6a11 11 0 0 1 5 2.4M8 15.5a6 6 0 0 1 3.2-1.4M12 19h.01"/></svg><div class="splash-error-title" id="splashErrorTitle" hidden></div><div id="splashMessage" role="status"></div><button class="splash-retry" id="splashRetry" type="button" hidden>重新載入</button></div>
+ </div>
+</section>
+<section class="notice-overlay" id="noticeOverlay" inert role="dialog" aria-modal="true" aria-labelledby="noticeTitle" hidden><div class="notice-paper"><small>OLD TAIPEI · GUIDE</small><h2 id="noticeTitle"></h2><p id="noticeSub" class="notice-sub"></p><div class="notice-scroll-wrap"><div class="notice-scroll" id="noticeScroll" tabindex="0" role="region" aria-label="注意事項內容"></div></div><div class="notice-footer"><p id="noticeHint"></p><button class="btn primary" type="button" id="noticeConfirm" disabled></button></div></div></section>
+<div class="app" inert aria-hidden="true">
+<header class="top"><div class="brand-lockup"><div class="brand" aria-label="城西尋影">城西尋<span class="film-letter"><span class="film-core">影</span><span class="film-echo" aria-hidden="true">影</span></span></div><div class="subtitle">OLD TAIPEI · LOST FRAMES</div></div><div class="header-tools"><button id="helpReel" class="help-reel" type="button" aria-label="開啟功能選單" title="功能選單" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="16" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="20" cy="20" r="3.4" fill="currentColor"/><path d="M20 16.5V4 M23 22L34 30.1 M17 22L6 30.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button><button type="button" class="progress" id="progress" aria-label="開啟集章簿">集章簿　…<br><span id="score">0 分</span></button></div><button type="button" id="libraryEmblem" class="library-emblem" aria-label="探索更多老照片：臺北市立圖書館數位典藏" title="數位典藏系統" hidden></button></header>
+<section class="timeline"><div class="time-label">歷史時間軸</div><div id="timeline" class="time-scroll" aria-label="歷史時期與年代（可左右滑動）"></div></section>
+<section class="map-frame"><div class="map-paper"><div class="map-viewport"><div id="map" aria-label="萬華真實街道地圖"></div><button class="locate" id="locate" type="button" aria-label="定位到我的位置"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M24 2v11M24 35v11M2 24h11M35 24h11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="4.2" fill="currentColor"/></svg></button><div class="map-error" id="mapError">街道底圖暫時無法載入。請確認網路連線；你仍可點選歷史圖記查看內容，並使用外部步行導航。</div></div></div></section>
+<div class="bottom-shade" id="shade"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="歷史地點故事"><button type="button" class="handle sheet-grip" id="sheetGrip" aria-label="展開景點圖卡" aria-expanded="false"></button><div class="sheet-head"><div class="sheet-heading"><small id="sheetEra">歷史影像</small><h2 id="sheetTitle">歷史景點</h2></div><button type="button" class="x" id="closeSheet" aria-label="關閉故事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="actions"><button type="button" class="btn primary" id="navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M9 5h10v10"/></svg><span>步行導航</span></button><button type="button" class="btn" id="checkin">◉ 到點打卡</button></div><div class="sheet-scroll"><div id="photoBox" class="photo-wrap"></div><div id="photoLabel" class="photo-label"></div><p class="now" id="sheetNow" hidden></p><aside class="market-reminder" id="marketReminder" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><div><strong>尋影小提醒</strong><p>昔日中華商場位於今日中華路中央，請於中華路兩側人行道打卡及進行影像對照，無須進入車道。</p></div></aside><p class="story" id="sheetStory"></p><div class="distance-card" id="sheetState" aria-live="polite"></div><div class="details"><a href="#" id="archive" target="_blank" rel="noopener">查看北市圖館藏</a><a href="#" id="playLink" style="display:none">看動圖</a></div><section class="era-collection" id="eraCollection" hidden><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 7M3 5v6h6M12 7v5l3 2"/></svg>穿越不同年代</h3><div class="era-gallery" id="eraGallery"></div></section></div></section>
+<div class="dialog" id="dialog" inert role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogText"><div class="dialog-card"><h3 id="dialogTitle"></h3><div class="dialog-scroll" id="dialogScroll" tabindex="0"><p id="dialogText"></p><div id="yearChoices" class="year-choices" hidden></div></div><label class="camera-reminder-option" id="cameraReminderOption" hidden><input id="cameraSkipReminder" type="checkbox"><span id="cameraSkipLabel">不再提醒</span></label><div class="dialog-actions"><button type="button" class="btn" id="dialogCancel">稍後</button><button type="button" class="btn primary" id="dialogConfirm">繼續</button></div></div></div>
+<section class="help-overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle"><div class="help-paper menu-paper"><div class="help-top"><div><small>OLD TAIPEI · GUIDE</small><h2 id="menuTitle">尋影指南</h2></div><button type="button" class="x" id="closeHelp" aria-label="關閉功能選單">×</button></div><nav class="archive-menu" id="menuMain" aria-label="尋影指南"><button class="menu-entry" id="menuRules" type="button"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H3z M21 5.5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h6z"/></svg></span><span class="menu-copy"><b>遊戲規則</b><small>探索方式與集章說明</small></span><svg class="menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><button class="menu-entry" id="menuNotice" type="button"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg></span><span class="menu-copy"><b>尋影須知</b><small>定位、導航與安全聲明</small></span><svg class="menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><button class="menu-entry" id="menuAbout" type="button"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 12 3l9 6M4 10h16M6 10v8m4-8v8m4-8v8m4-8v8M3 21h18M4 18h16"/></svg></span><span class="menu-copy"><b>關於我們</b><small>連結尚未公布</small></span><svg class="menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><button class="menu-entry" id="menuEvent" type="button"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4m9-4v4M3.5 10h17m-12 4h2m3 0h2m-7 3h2"/></svg></span><span class="menu-copy"><b>活動資訊</b><small>活動連結尚未公布</small></span><svg class="menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><button class="menu-entry" id="menuSurvey" type="button"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8 10l1.5 1.5L12 9m2 2h2m-8 5 1.5 1.5L12 15m2 2h2"/></svg></span><span class="menu-copy"><b>填問卷</b><small>問卷連結尚未公布</small></span><svg class="menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></nav><div id="menuRulesBody" class="rules-body" hidden><button type="button" class="menu-back" id="menuBack">‹ 返回尋影指南</button><section class="gift-rules" aria-labelledby="giftRulesTitle"><h3 id="giftRulesTitle">限量禮物領取方式</h3><p id="giftRulesCopy">請在展場內尋找對應的老照片，解開地圖上的所有鎖頭，即符合限量禮物領取資格。無須前往戶外打卡。</p><div class="gift-status-row gift-eligibility-row" id="giftEligibilityRow" data-qualified="false"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><span class="menu-copy"><b id="giftEligibilityTitle">領禮資格</b><small id="giftEligibilityText" role="status" aria-live="polite">未達領禮物標準</small><small id="giftEligibilityProgress"></small></span></div><div class="gift-status-row" id="giftStatusRow" data-stock="unknown"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="1"/><rect x="3" y="6" width="18" height="4" rx="1"/><path d="M12 6v15M12 6C3 6 6-1 12 6C18-1 21 6 12 6"/></svg></span><span class="menu-copy"><b>禮物狀態</b><small id="giftStatusText" role="status" aria-live="polite">確認供應狀態中…</small></span></div></section><section class="walk-guide" aria-labelledby="walkGuideTitle"><h3 id="walkGuideTitle">尋影指南</h3><p>點選地圖照片，閱讀故事，按「步行導航」前往景點。</p><p id="rulesScore">抵達後按「到點打卡」，同意 GPS 定位並確認抵達，即可集章。全部集滿為 100 分。</p><p>打卡後可觀看影片（如有）或開啟對照相機，調整老照片透明度。</p></section><button type="button" id="helpStart" class="btn primary">開始尋影</button></div></div></section>
+<section class="passport-overlay" id="passportOverlay" role="dialog" aria-modal="true" aria-label="集章簿"><div class="passport-paper"><div class="passport-head"><div><small>COLLECTION BOOK</small><h2>城西集章簿</h2><p id="passportSummary">景點資料載入中</p></div><button type="button" id="closePassport" aria-label="關閉集章簿">×</button></div><div class="stamp-grid" id="stampGrid"></div><p class="passport-note" id="passportNote">到現場點選「到點打卡」即可集章。章與分數只儲存在這個瀏覽器，不需要登入，也不會保存 GPS 軌跡。</p><button type="button" class="clear-progress" id="clearProgress">清除我的遊戲紀錄</button><p class="clear-note">只刪除本網站的集章、分數及場內解鎖紀錄，不會刪除瀏覽器歷史紀錄或地圖快取。</p></div></section><div class="video-overlay" id="videoOverlay"><button type="button" class="close-video" id="closeVideo" aria-label="關閉影片">×</button><video id="vid" playsinline controls preload="none"></video></div>
+</div>
+
+<section id="arOverlay" hidden role="dialog" aria-modal="true" aria-label="尋影相機"></section>
+<section class="camera-overlay" id="cameraOverlay" aria-label="歷史照片實景對照相機" role="dialog" aria-modal="true">
+ <div class="camera-top"><div class="camera-title" id="cameraTitle">實景對照</div><button class="camera-close" type="button" id="cameraClose" aria-label="關閉相機">×</button></div>
+ <div class="camera-stage" id="cameraStage">
+  <video class="camera-feed" id="cameraFeed" autoplay muted playsinline></video>
+  <img class="camera-historic" id="cameraHistoric" alt="可調整透明度的歷史照片" draggable="false">
+  <div class="camera-hint" id="cameraHint">移動手機尋找相似角度；拖曳老照片可微調位置。此為手動實景疊合，非自動對位 AR。</div>
+ </div>
+ <div class="camera-err" id="cameraError" role="status"></div>
+ <div class="camera-controls">
+  <section class="camera-era" id="cameraEra" hidden><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 7M3 5v6h6M12 7v5l3 2"/></svg>穿越不同年代</h3><div class="camera-era-track" id="cameraEraTrack" aria-label="選擇歷史照片年代"></div><p id="cameraEraStatus" class="camera-era-status" role="status" hidden></p></section>
+  <div class="control-heading"><label for="opacityRange">老照片透明度</label><output id="opacityValue">58%</output></div>
+  <input class="control-range" id="opacityRange" type="range" min="0" max="100" value="58" step="1">
+  <div class="control-heading"><label for="zoomRange">老照片大小</label><output id="zoomValue">100%</output></div>
+  <input class="control-range" id="zoomRange" type="range" min="60" max="180" value="100" step="5">
+  <div class="camera-buttons"><button type="button" id="cameraReset">重設對位</button><button type="button" id="cameraFlip">隱藏／顯示照片</button></div>
+ </div>
+</section>
+
+<script>
+// V74: never reveal a map with unfinished representative photos.
+(()=>{'use strict';
+ const overlay=document.getElementById('splashOverlay'),app=document.querySelector('.app');
+ const started=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let closing=false,minTimer,watchdog;
+ const firstLoadKey='cx-load-completed:'+location.pathname;
+ let firstLoad=true;try{firstLoad=localStorage.getItem(firstLoadKey)!=='1'}catch{}
+ document.getElementById('firstLoadHint').hidden=!firstLoad;
+ // V60: relaxed upright puller, brisker walk; retain fixed-length two-bone grounded gait.
+ // Start before Leaflet and photo loading; both legs use the same cycle half a stride apart.
+ const svg=document.getElementById('openingRickshaw');
+ const legs=[...svg.querySelectorAll('.opening-leg')],wheels=[...svg.querySelectorAll('.opening-wheel')];
+ const road=document.getElementById('openingRoad'),puller=document.getElementById('openingPullerBody');
+ const arms=document.getElementById('openingPullerArms');
+ const cycleMs=1020,stance=.60,stride=40,thigh=29,shin=29,ground=177;
+ const smooth=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
+ const speed=stride/stance/cycleMs;
+ let motionFrame=0,motionStart=0;
+ function legPose(phase,hipY){
+  let x,angle,lift=0;
+  if(phase<stance){
+   const t=phase/stance;x=265-stride*t;
+   // Heel strike, flat support, then toe-off. The planted endpoint stays on the ground.
+   angle=t<.18?mix(-12,0,smooth(t/.18)):t<.65?0:mix(0,26,smooth((t-.65)/.35));
+  }else{
+   const t=(phase-stance)/(1-stance),t2=t*t,t3=t2*t;
+   const tangent=-stride*(1-stance)/stance;
+   x=(2*t3-3*t2+1)*225+(t3-2*t2+t)*tangent+(-2*t3+3*t2)*265+(t3-t2)*tangent;
+   angle=mix(26,-12,smooth(t));lift=11*Math.pow(Math.sin(Math.PI*t),1.4);
+  }
+  const rad=angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+  const hx=-3*c-4*s,hy=-3*s+4*c,tx=8*c-4*s,ty=8*s+4*c;
+  let y=ground-Math.max(hy,ty)-lift;
+  // Two-bone inverse kinematics: choose the forward-facing knee, never the reverse solution.
+  const dx=x-245,dy=y-hipY,d=Math.hypot(dx,dy),reach=Math.min(d,thigh+shin-.02);
+  if(reach<d){x=245+dx*reach/d;y=hipY+dy*reach/d;}
+  const ux=(x-245)/reach,uy=(y-hipY)/reach;
+  const along=(thigh*thigh-shin*shin+reach*reach)/(2*reach);
+  const bend=Math.sqrt(Math.max(0,thigh*thigh-along*along));
+  const kx=245+along*ux+bend*uy,ky=hipY+along*uy-bend*ux;
+  return [245,hipY,kx,ky,x,y,x+hx,y+hy,x+tx,y+ty];
+ }
+ function drawMotion(ms){
+  const phase=(ms%cycleMs)/cycleMs;
+  const bob=.85*Math.cos(4*Math.PI*(phase-.10)),hipY=120+bob;
+  legs.forEach((leg,i)=>{
+   const p=legPose((phase+(i===0?0:.5))%1,hipY).map(v=>v.toFixed(3));
+   leg.setAttribute('d',`M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}L${p[6]} ${p[7]}L${p[8]} ${p[9]}`);
+  });
+  const angle=ms*speed/35.5*180/Math.PI%360;wheels.forEach(w=>w.setAttribute('transform',`rotate(${angle})`));
+  road.setAttribute('stroke-dashoffset',String(ms*speed%54));
+  puller.setAttribute('transform',`translate(0 ${bob})`);
+  // Keep both hands on the shafts while shoulders follow the small body bounce.
+  arms.setAttribute('d',`M247 84L263 ${97-bob*.5}L259 ${109-bob}M247 84L244 ${101-bob*.5}L259 ${112-bob}`);
+ }
+ function tick(now){if(!overlay.isConnected||reduce.matches)return;drawMotion(Math.max(0,now-motionStart));motionFrame=requestAnimationFrame(tick)}
+ function respectMotion(){cancelAnimationFrame(motionFrame);motionFrame=0;drawMotion(0);if(!reduce.matches){motionStart=performance.now();motionFrame=requestAnimationFrame(tick)}}
+ respectMotion();reduce.addEventListener?.('change',respectMotion);
+ function leave(){if(closing)return;closing=true;clearTimeout(minTimer);clearTimeout(watchdog);
+  try{localStorage.setItem(firstLoadKey,'1')}catch{}
+  overlay.classList.add('splash-ready','is-leaving');
+  setTimeout(()=>{cancelAnimationFrame(motionFrame);overlay.remove();app.removeAttribute('inert');app.removeAttribute('aria-hidden');document.body.classList.remove('intro-open');reduce.removeEventListener?.('change',respectMotion);window.dispatchEvent(new Event('cx-intro-ended'));if(!window.L){document.getElementById('mapError').textContent='地圖元件暫時無法載入，請確認網路後重新整理。';document.getElementById('mapError').style.display='block'}},reduce.matches?0:400);
+ }
+ const notice=document.getElementById('splashNotice'),message=document.getElementById('splashMessage'),retry=document.getElementById('splashRetry'),errorTitle=document.getElementById('splashErrorTitle'),errorIcon=notice.querySelector('.splash-error-icon');
+ const loadingCopy={"載入失敗標題": "暫時無法載入遊戲", "載入失敗內容": "請確認網路連線後重新載入。若問題持續，歡迎告知我們。", "載入重試按鈕": "重新載入", "載入等待提示": "正在準備照片，請稍候。"};
+ window.addEventListener('cx-loading-copy',e=>{for(const key of Object.keys(loadingCopy)){const value=e.detail?.[key];if(typeof value==='string'&&value.trim())loadingCopy[key]=value}if(!notice.hidden)showNotice(overlay.classList.contains('splash-failed'))});
+ retry.onclick=()=>location.reload();
+ function showNotice(failed=false){notice.hidden=false;errorTitle.hidden=!failed;errorIcon.hidden=!failed;errorTitle.textContent=loadingCopy['載入失敗標題'];message.textContent=loadingCopy[failed?'載入失敗內容':'載入等待提示'];retry.textContent=loadingCopy['載入重試按鈕'];retry.hidden=false;overlay.classList.toggle('splash-failed',failed)}
+ window.addEventListener('cx-intro-failed',e=>{clearTimeout(watchdog);if(e.detail)console.warn('遊戲載入失敗：',e.detail);showNotice(true)});
+ window.addEventListener('cx-intro-ready',()=>{clearTimeout(watchdog);notice.hidden=true;minTimer=setTimeout(leave,Math.max(0,(reduce.matches?0:5200)-(performance.now()-started)))},{once:true});
+ // Slow network is not permission to open the main view.
+ watchdog=setTimeout(()=>showNotice(false),35000);
+})();
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script>
+(()=>{'use strict';
+if(!window.L){window.dispatchEvent(new CustomEvent('cx-intro-failed',{detail:'地圖元件未能載入，請確認網路後重新載入。'}));return}
+const sites=[
+{"id":"q1","name":"今日百貨","era":"1986年","roc":"民國75年","year":1986,"lat":25.04368,"lng":121.50537,"radius":90,"now":"今・峨眉街52號一帶","img":"images/q1.jpg","thumb":"images/thumbs/q1.webp","video":"videos/q1.mp4","archive":"https://archive.tpml.edu.tw/TaipeiLib/wSite/ct?xItem=0&dataId=7230&ctNode=404&mp=3","story":"1980年代的西門町，不只是看電影與逛街的地方，也是許多臺北人相約碰面的記憶。昔日的今日百貨曾是這片商圈的重要據點。請對照老照片，看看街道與建築有哪些變化。","oldId":"today-department"},
+{"id":"q2","name":"中華商場","era":"1960年代","roc":"民國49～58年","year":1960,"lat":25.04408,"lng":121.50603,"radius":90,"now":"今・中華路一段（GPS 待現地校準）","img":"images/q2.jpg","thumb":"images/thumbs/q2.webp","video":null,"archive":"https://archive.tpml.edu.tw/TaipeiLib/wSite/ct?xItem=0&dataId=6494&ctNode=404&mp=3","story":"曾經沿著中華路綿延展開的中華商場，是臺北舊時代的代表性商業地景。如今商場已拆除，站在原址一帶，仍可透過照片想像店家與人潮交織的日常。","oldId":"zhonghua-market"},
+{"id":"q3","name":"中山堂","era":"1970年","roc":"民國59年","year":1970,"lat":25.04348,"lng":121.50957,"radius":90,"now":"今・延平南路98號","img":"images/q3.jpg","thumb":"images/thumbs/q3.webp","video":null,"archive":"https://archive.tpml.edu.tw/TaipeiLib/wSite/ct?xItem=0&dataId=4007&ctNode=404&mp=3","story":"中山堂承載了臺北許多公共活動與城市記憶。從老照片觀察它的建築輪廓，再抬頭看看今日的中山堂，尋找那些經過歲月仍保留下來的細節。","oldId":"zhongshan-hall"},
+{"id":"q4","name":"西本願寺本堂","era":"1930年代","roc":"約民國19～28年（換算）","year":1930,"lat":25.04006,"lng":121.5069,"radius":90,"now":"今・西本願寺廣場／臺北市立文獻館","img":"images/q4.jpg","thumb":"images/thumbs/q4.webp","video":null,"archive":"https://archive.tpml.edu.tw/TaipeiLib/wSite/ct?xItem=0&dataId=6617&ctNode=404&mp=3","story":"西本願寺曾是城西規模宏大的佛教寺院，本堂於1931年落成。今日走進西本願寺廣場，仍可從遺跡與周邊建築，尋回當年寺院的空間記憶。","oldId":"nishi-honganji"},
+{"id":"q5","name":"新世界大劇院","era":"1950年代","roc":"民國39～48年","year":1950,"lat":25.04276,"lng":121.50744,"radius":90,"now":"今・漢中街116號","img":"images/q5.jpg","thumb":"images/thumbs/q5.webp","video":null,"archive":"https://archive.tpml.edu.tw/TaipeiLib/wSite/ct?xItem=0&dataId=6507&ctNode=404&mp=3","story":"從前的西門町聚集許多戲院，電影和表演是人們假日的重要娛樂。走近新世界大戲院昔日所在街區，想像散場時的燈光、招牌與熱鬧人潮。","oldId":"new-world-cinema"},
+{"id":"q6","name":"剝皮寮","era":"1994年","roc":"民國83年","year":1994,"lat":25.03808,"lng":121.5026,"radius":90,"now":"今・剝皮寮歷史街區","img":null,"thumb":null,"video":null,"archive":"https://archive.tpml.edu.tw/TaipeiLib/wSite/ct?xItem=0&dataId=680&ctNode=404&mp=3","story":"剝皮寮街區保留了萬華舊街屋與街道尺度。從1990年代的影像回望今日的街景，試著找出仍在原地的騎樓、牆面與生活痕跡。","oldId":"bopiliao"},
+{"id":"q7","name":"艋舺龍山寺","era":"1950年代","roc":"民國39～48年","year":1950,"lat":25.03732,"lng":121.49987,"radius":90,"now":"今・龍山寺前廣場","img":null,"thumb":null,"video":null,"archive":"https://archive.tpml.edu.tw/TaipeiLib/wSite/ct?xItem=0&dataId=6624&ctNode=404&mp=3","story":"龍山寺是萬華重要的信仰中心，也與周邊街市生活緊密相連。看看老照片裡的廟前景象，再觀察此刻廣場上的人群，感受不同年代的城市節奏。","oldId":"longshan-temple"},
+{"id":"q8","name":"新起街市場","era":"1920年代","roc":"約民國9～18年（換算）","year":1920,"lat":25.0420652,"lng":121.5069348,"radius":90,"now":"今・西門紅樓","img":"images/q8.jpg","thumb":"images/thumbs/q8.webp","video":null,"archive":"https://archive.tpml.edu.tw/TaipeiLib/wSite/ct?xItem=0&dataId=6506&ctNode=404&mp=3","story":"現在的西門紅樓，最初曾作為新起街市場的一部分，見證城西商業活動的發展。走到建築前，試著從老照片辨認熟悉的輪廓，想像百年前來往買賣的人們。","oldId":"ximen-redhouse"}
+];
+const $=id=>document.getElementById(id);let selected=null, selectedPhoto=null, user=null, activePrompt=null;
+const SAVE_KEY='cx_v20_done';
+const LEGACY_KEYS=['cx_v11_done','cx_v16_done','cx_v19_done'];
+const validIds=new Set(sites.map(s=>s.id));
+const oldToNew=Object.fromEntries(sites.map(s=>[s.oldId,s.id]));
+let done=new Set(),siteDataReady=false;
+const GIFT_ACHIEVEMENT_KEY='cx_ar_gift_achievement_seen_v1';
+const AR_UNLOCK_KEY='cx_ar_unlocked_v1',AR_TIP_KEY='cx_ar_first_lock_seen_v1';
+let arUnlocked=new Set(),arTipSeenInPage=false,arSession=null,arRevealId=null;
+function arTasks(){return sites.filter(s=>Number.isInteger(s.photos?.[0]?.arIndex))}
+function isLocked(site){return !!site&&Number.isInteger(site.photos?.[0]?.arIndex)&&!arUnlocked.has(site.id)}
+function arCompleted(){return arTasks().filter(site=>arUnlocked.has(site.id)).length}
+function loadArProgress(){try{const a=JSON.parse(localStorage.getItem(AR_UNLOCK_KEY)||'[]');arUnlocked=new Set(Array.isArray(a)?a.filter(v=>typeof v==='string'):[])}catch{arUnlocked=new Set()}}
+function saveArUnlock(site){const next=new Set([...arUnlocked,site.id]);localStorage.setItem(AR_UNLOCK_KEY,JSON.stringify([...next]));const read=JSON.parse(localStorage.getItem(AR_UNLOCK_KEY)||'[]');if(!Array.isArray(read)||!read.includes(site.id))throw Error('解鎖紀錄未保存');arUnlocked=next;}
+function lockSymbol(){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');svg.innerHTML='<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="20" height="15" rx="2.5"/><path d="M10 14V9a6 6 0 0 1 12 0v5M16 20v4"/></g>';return svg;}
+function arTipSeen(){try{return arTipSeenInPage||localStorage.getItem(AR_TIP_KEY)==='1'}catch{return arTipSeenInPage}}
+function markArTip(){arTipSeenInPage=true;try{localStorage.setItem(AR_TIP_KEY,'1')}catch{}}
+let giftAchievementSeenInPage=false,arGiftPending=false,arGiftRevealTimer=0,arGiftRevealReady=false;
+const MAX_SCORE=100;
+
+const DEFAULT_GAME_TEXT="# 城西尋影｜遊戲文字資料\n# UTF-8；**重點文字** 可在須知及彈窗顯示酒紅色粗體。\n# {景點數}、{每景分數}、{總分}、{贈品門檻分數} 由程式代入。\n\n[聲明版本]\n6\n\n[須知標題]\n遊戲安全與注意事項\n\n[須知副標題]\n\n\n[須知前言]\n歡迎來到《城西尋影》！在尋找昔日城市記憶的同時，也請留意以下事項。\n\n[須知段落1標題]\n景點定位與導航\n\n[須知段落1內容]\n受歷史建築拆遷及街區變遷影響，部分景點以原址附近作為打卡位置。GPS亦可能因設備、訊號或權限設定而產生誤差或無法使用，請勿過度依賴螢幕指示，隨時留意周遭車流、施工、天候及路面狀況，並自行判斷環境是否安全。\n\n[須知段落2標題]\n探索與安全\n\n[須知段落2內容]\n請於人行道、騎樓等安全且合法的空間停下操作，遵守交通規則，勿於行進間使用手機，或為了打卡進入車道、私人及危險區域。因未遵守交通規則或安全提醒所造成的事故或損失，相關責任依法認定。\n\n[須知段落3標題]\n資料勘誤與意見回饋\n\n[須知段落3內容]\n若發現歷史資料或景點位置有誤，歡迎向我們反映。若您喜歡我們的老照片探索遊戲，請協助填寫問卷，您的回饋對我們十分重要，感謝您的支持！\n\n[須知段落4標題]\n\n\n[須知段落4內容]\n\n\n[須知段落5標題]\n\n\n[須知段落5內容]\n\n\n[須知段落6標題]\n\n\n[須知段落6內容]\n\n\n[須知結語]\n\n\n[須知滑動提示]\n向下滑動閱讀 ↓\n\n[須知確認按鈕]\n我已閱讀並了解\n\n[遊戲規則標題]\n遊戲規則\n\n[遊戲規則段落1]\n點選地圖照片，閱讀故事，按**「步行導航」**前往景點。\n\n[遊戲規則段落2]\n抵達附近後按「到點打卡」集章。每景 {每景分數} 分，集滿 {景點數} 景共 {總分} 分，每景只計分一次。\n\n[遊戲規則段落3]\n打卡後可觀看影片（如有）或開啟**對照相機**，調整老照片透明度。\n\n[遊戲規則按鈕]\n開始尋影\n\n[景點GPS提示標題]\n景點導航\n\n[景點GPS提示內容]\n因歷史街區變遷及手機定位誤差等因素，建議使用**「步行導航」**協助尋找景點。\n\n◎ **抵達景點附近即可進行打卡。**\n\n[景點GPS確認按鈕]\n我知道了\n\n[景點GPS導航按鈕]\n步行導航\n\n[相機提醒標題]\n實景對照\n\n[相機提醒內容]\n將開啟鏡頭，請務必留意周遭環境。\n\n[相機確認按鈕]\n開啟相機\n\n[相機取消按鈕]\n× 關閉\n\n[相機不再提醒]\n不再提醒\n\n[中華商場安全提醒標題]\n尋影小提醒\n\n[中華商場安全提醒]\n昔日中華商場位於今日中華路中央，請於中華路兩側人行道打卡及進行影像對照，無須進入車道。\n\n[中華商場導航提醒]\n請於中華路兩側人行道打卡，勿進入車道。\n\n[集章簿說明]\n每景 {每景分數} 分，集滿為 {總分} 分。集章紀錄儲存於此瀏覽器，無須登入，不保存 GPS 軌跡。\n\n[載入失敗標題]\n暫時無法載入遊戲\n\n[載入失敗內容]\n請確認網路連線後重新載入。若問題持續，歡迎告知我們。\n\n[載入重試按鈕]\n重新載入\n\n[載入等待提示]\n正在準備照片，請稍候。\n\n\n[數位典藏標題]\n探索更多老照片\n\n[數位典藏內容]\n更多的老照片，都可以在臺北市立圖書館的**數位典藏系統**中找到喔！\n\n[數位典藏按鈕]\n前往數位典藏系統\n\n[數位典藏連結]\nhttps://archive.tpml.edu.tw/\n\n[限量禮物標題]\n限量禮物領取方式\n\n[限量禮物內容]\n請在展場內尋找對應的老照片，使用 Go Find 開啟尋影相機，解開地圖上的所有鎖頭，即符合限量禮物領取資格。\n\n**領取禮物只需完成場內照片解鎖，無須前往戶外打卡。**\n\n展期：2/13–3/3，星期二至星期日（星期一休館）\n領取地點：文獻館－樹心會館\n\n禮物每日限量，送完為止。供應狀態可能因現場兌換情形而有更新時間差，請以現場為準，並可參考下方禮物狀態。\n\n[禮物提醒標題]\n尋影小提醒\n\n[禮物提醒內容]\n歡迎使用《城西尋影》！\n\n提醒您，**今日禮物已送完。** 您仍可繼續探索城西的歷史記憶，並於「遊戲規則」中查看最新贈品供應狀態。\n\n[禮物提醒按鈕]\n繼續探索\n\n[領禮資格標題]\n領禮資格\n\n[領禮資格達標]\n已達領禮物標準\n\n[領禮資格未達標]\n未達領禮物標準\n\n[領禮達標提醒標題]\n恭喜！所有題目已經解鎖完畢\n\n[領禮達標提醒內容]\n**您可以先至櫃檯領取限量禮物，無須前往戶外打卡。**\n\n歡迎使用 GPS 導航功能，來一趟真正的實地城西之旅！若到點打卡成功，歡迎用集章簿查閱您的尋影進度喔！\n\n禮物每日限量，送完為止，請以現場供應狀態為準。\n\n[領禮達標提醒按鈕]\n繼續探索\n[場內首次提醒標題]\n尋影小提醒\n\n[場內首次提醒內容]\n請在展場內尋找對應的老照片，解開地圖上的所有鎖頭，即可領取限量禮物喔！\n\n**無須前往戶外打卡。**\n\n[場內照片提示]\n請在場內找到我的照片，按 Go Find 掃描解鎖喔！\n\n[場內相機按鈕]\nGo Find\n\n[場內相機安全提示]\n**即將開啟 AR 相機，請務必留意四周環境。**\n\n請停下腳步後再操作手機，並與展品保持適當距離。\n\n[場內導航封印提示]\n此題需先解鎖，才能開啟導航功能。\n\n[場內打卡封印提示]\n此題需先解鎖，才能到點打卡。\n\n[開場領禮須知標題]\n限量禮物領取須知\n\n[開場領禮須知內容]\n請利用**展場內**的老照片進行解鎖答題，解開地圖上的所有鎖頭，即符合領禮資格。\n\n**無須至當地打卡！**\n\n禮物每日限量，送完為止。\n\n[開場領禮須知按鈕]\n我知道了\n";
+function parseGameText(raw){const result={};let key=null,buf=[];function save(){if(key)result[key]=buf.join('\n').trim()}for(const line of raw.replace(/^\uFEFF/,'').split(/\r?\n/)){const m=line.match(/^\[([^\]]+)\]\s*$/);if(m){save();key=m[1];buf=[]}else if(key)buf.push(line)}save();return result}
+const gameText=parseGameText(DEFAULT_GAME_TEXT);
+function richText(el,value){el.replaceChildren();String(value).split(/(\*\*[^*]+\*\*)/g).forEach(part=>{if(part.startsWith('**')&&part.endsWith('**')){const b=document.createElement('strong');b.className='notice-emphasis';b.textContent=part.slice(2,-2);el.append(b)}else el.append(document.createTextNode(part))})}
+function gt(key){return gameText[key]||''}
+function formatGameText(key){return gt(key).replaceAll('{景點數}',String(sites.length)).replaceAll('{每景分數}',perSiteLabel()).replaceAll('{總分}',String(MAX_SCORE))}
+async function loadGameText(){try{const response=await fetch('./遊戲文字資料.txt',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});if(!response.ok)throw Error(response.status);const loaded=parseGameText(await response.text());for(const [key,value] of Object.entries(loaded))if(Object.hasOwn(gameText,key))gameText[key]=value}catch(err){console.info('使用內建遊戲文案',err)}
+ window.dispatchEvent(new CustomEvent('cx-loading-copy',{detail:Object.fromEntries(['載入失敗標題','載入失敗內容','載入重試按鈕','載入等待提示'].map(key=>[key,gt(key)]))}));
+ const rules=$('menuRulesBody').querySelectorAll('.walk-guide > p');richText(rules[0],gt('遊戲規則段落1'));richText(rules[2],gt('遊戲規則段落3'));$('helpStart').textContent=gt('遊戲規則按鈕');$('marketReminder').querySelector('strong').textContent=gt('中華商場安全提醒標題');$('marketReminder').querySelector('p').textContent=gt('中華商場安全提醒');
+}
+let noticeReturn=null,noticeResize=null,initialNoticeComplete=false;const NOTICE_KEY='cx_notice_version';
+function seenNotice(){try{return localStorage.getItem(NOTICE_KEY)===gt('聲明版本')}catch{return false}}
+function showNoticeGate(review=false){const overlay=$('noticeOverlay'),scroll=$('noticeScroll'),confirm=$('noticeConfirm'),hint=$('noticeHint');noticeReturn=review?document.activeElement:null;const app=document.querySelector('.app');app.setAttribute('inert','');app.setAttribute('aria-hidden','true');$('noticeTitle').textContent=gt('須知標題');$('noticeSub').textContent=gt('須知副標題');$('noticeSub').hidden=!gt('須知副標題');scroll.replaceChildren();function add(tag,key){const value=gt(key);if(!value)return;for(const part of (tag==='p'?value.split(/
+[ 	]*
++/):[value])){if(!part.trim())continue;const el=document.createElement(tag);richText(el,part);if(tag==='h3')el.dataset.icon=key.includes('1')?'⌖':key.includes('2')?'warning':'◇';scroll.append(el)}}add('p','須知前言');for(let i=1;i<=6;i++){add('h3',`須知段落${i}標題`);add('p',`須知段落${i}內容`)}add('p','須知結語');confirm.textContent=review?'返回遊戲':gt('須知確認按鈕');confirm.disabled=true;overlay.removeAttribute('inert');overlay.hidden=false;scroll.scrollTop=0;function check(){const total=scroll.scrollHeight,visible=scroll.clientHeight,range=Math.max(0,total-visible);if(!visible)return;const reachedEnd=range<=4||scroll.scrollTop>=range-4;if(reachedEnd)confirm.disabled=false;hint.textContent=confirm.disabled?gt('須知滑動提示'):(range<=4?'請確認已閱讀完整內容':'已閱讀至底部');hint.dataset.state=confirm.disabled?'scroll':'done'};scroll.onscroll=check;noticeResize?.disconnect();if('ResizeObserver' in window){noticeResize=new ResizeObserver(check);noticeResize.observe(scroll)}requestAnimationFrame(()=>{check();scroll.focus({preventScroll:true})});confirm.onclick=()=>{if(confirm.disabled)return;try{localStorage.setItem(NOTICE_KEY,gt('聲明版本'))}catch{}noticeResize?.disconnect();overlay.setAttribute('inert','');overlay.hidden=true;app.removeAttribute('inert');app.removeAttribute('aria-hidden');noticeReturn?.focus({preventScroll:true});noticeReturn=null;if(!review){initialNoticeComplete=true;handleGiftNotices()}map.invalidateSize()};overlay.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();return}if(e.key==='Tab'){e.preventDefault();if(document.activeElement===scroll&&!confirm.disabled)confirm.focus();else scroll.focus()}}}
+$('menuNotice').onclick=()=>showNoticeGate(true);
+// Use the supplied transparent library icon locally; no remote logo request or unofficial redraw.
+const libraryLogo=new Image();libraryLogo.onload=()=>{$('libraryEmblem').hidden=false};libraryLogo.src='./tpml-logo.png';
+$('libraryEmblem').onclick=()=>promptModal(gt('數位典藏標題'),gt('數位典藏內容'),'↗ '+gt('數位典藏按鈕'),'返回遊戲',()=>{try{const url=new URL(gt('數位典藏連結'));if(url.protocol==='https:')window.open(url.href,'_blank','noopener,noreferrer')}catch{}});
+
+function formatScore(n){return String(Math.round((n+Number.EPSILON)*100)/100)}
+function scoreFor(count,total=sites.length){return total>0?Math.min(MAX_SCORE,MAX_SCORE*count/total):0}
+function currentScore(){return formatScore(scoreFor(done.size))}
+function perSiteScore(){return formatScore(scoreFor(1))}
+function perSiteLabel(){return Math.abs(Number(perSiteScore())-scoreFor(1))>1e-9?'約 '+perSiteScore():perSiteScore()}
+function updateScoreCopy(){
+ $('rulesScore').textContent=formatGameText('遊戲規則段落2');
+ $('passportNote').textContent=formatGameText('集章簿說明');
+ $('giftRulesTitle').textContent=gt('限量禮物標題');richText($('giftRulesCopy'),formatGameText('限量禮物內容'));renderGiftEligibility();
+}
+function readIds(key){
+  const raw=localStorage.getItem(key);
+  if(raw===null)return null;
+  const arr=JSON.parse(raw);
+  if(!Array.isArray(arr))throw new Error('集章紀錄格式錯誤');
+  return arr.filter(id=>typeof id==='string'&&validIds.has(id));
+}
+function persistProgress(nextDone){
+  let previous=[];try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'[]');if(Array.isArray(raw))previous=raw.filter(id=>typeof id==='string'&&!validIds.has(id))}catch{}
+  const values=[...new Set([...previous,...nextDone])];
+  localStorage.setItem(SAVE_KEY,JSON.stringify(values));
+  const confirmed=readIds(SAVE_KEY);
+  if(!confirmed || confirmed.length!==nextDone.size || [...nextDone].some(id=>!confirmed.includes(id))){
+    throw new Error('儲存後讀取驗證失敗');
+  }
+}
+function loadProgress(){
+  try{
+    const current=readIds(SAVE_KEY);
+    if(current!==null){done=new Set(current);return}
+    const migrated=[];
+    for(const key of LEGACY_KEYS){
+      const raw=localStorage.getItem(key);if(!raw)continue;
+      const arr=JSON.parse(raw);
+      if(!Array.isArray(arr))continue;
+      for(const id of arr){const mapped=oldToNew[id]||id;if(validIds.has(mapped))migrated.push(mapped)}
+    }
+    done=new Set(migrated);
+    if(migrated.length){persistProgress(done);LEGACY_KEYS.forEach(k=>localStorage.removeItem(k))}
+  }catch(err){
+    // 不刪掉任何損壞紀錄；讓觀眾自行決定要不要清除
+    console.warn('遊戲進度無法讀取',err);
+  }
+}
+const timeline=$('timeline');let years=[];
+// 依臺灣歷史分期；交替年份缺少月份時不強行歸入單一時期。
+function periodForYear(year){
+ if(year<1683)return {id:'other',label:'其他時期'};
+ if(year<1895)return {id:'qing',label:'清代'};
+ if(year===1895)return {id:'transition1895',label:'時期交替'};
+ if(year<1945)return {id:'japan',label:'日治時期'};
+ if(year===1945)return {id:'transition1945',label:'時期交替'};
+ return {id:'roc',label:'民國時期'};
+}
+function timelineMatches(year){
+ return sites.flatMap((site,i)=>site.photos.filter(p=>p.year===year).map(p=>({site,i,p})));
+}
+function chooseTimelineYear(year){
+ const matches=timelineMatches(year);
+ if(matches.length===1){select(matches[0].i,matches[0].p);return}
+ if(!matches.length)return;
+ promptModal('選擇歷史影像','這個年代有多張歷史照片，請選擇想查看的影像。','確認','返回');
+ $('dialogConfirm').hidden=true;
+ const choices=$('yearChoices');choices.hidden=false;
+ for(const {site,i,p} of matches){
+  const button=document.createElement('button');button.type='button';button.className='year-choice';
+  const name=document.createElement('strong');name.textContent=p.name||site.name;
+  const detail=document.createElement('small');detail.textContent=p.era+(p.name&&p.name!==site.name?' · '+site.name:'')+' · '+p.id;
+  button.append(name,detail);button.onclick=()=>{closePrompt();select(i,p)};choices.append(button);
+ }
+ choices.querySelector('button')?.focus({preventScroll:true});
+}
+function buildTimeline(){
+ years=[...new Set(sites.flatMap(s=>s.photos.map(p=>p.year)).filter(Number.isFinite))].sort((a,b)=>a-b);
+ timeline.replaceChildren();
+ if(!years.length)return;
+ const track=document.createElement('div');track.className='timeline-track';
+ track.style.setProperty('--year-count',String(years.length));
+ const groups=[];
+ years.forEach((y,i)=>{
+  const era=periodForYear(y),last=groups[groups.length-1];
+  if(last&&last.id===era.id)last.count++;
+  else groups.push({...era,start:i+1,count:1});
+ });
+ groups.forEach((g,i)=>{
+  const band=document.createElement('div');band.className='timeline-period'+(i===0?' first':'')+(i===groups.length-1?' last':'');
+  band.textContent=g.label;band.dataset.period=g.id;
+  band.style.gridColumn=`${g.start} / span ${g.count}`;
+  track.append(band);
+ });
+ years.forEach((y,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='epoch';b.dataset.year=String(y);
+  const matches=timelineMatches(y),labels=[...new Set(matches.map(x=>x.p.era))];
+  b.style.gridColumn=String(i+1);const dot=document.createElement('i'),label=document.createElement('b');label.textContent=labels.length===1?labels[0]:String(y);b.append(dot,label);
+  b.title=`${labels.join('／')} · ${periodForYear(y).label}`;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>chooseTimelineYear(y);
+  track.append(b);
+ });
+ timeline.append(track);setEpoch(false);
+}
+function setEpoch(scroll=true){
+ const year=selected===null?null:(selectedPhoto?selectedPhoto.year:sites[selected].year);
+ const era=year===null?null:periodForYear(year).id;
+ let active=null;
+ timeline.querySelectorAll('.epoch').forEach(b=>{
+  const match=year!==null&&Number(b.dataset.year)===year;
+  b.classList.toggle('active',match);b.setAttribute('aria-pressed',String(match));if(match)active=b;
+ });
+ timeline.querySelectorAll('.timeline-period').forEach(b=>b.classList.toggle('active',b.dataset.period===era));
+ if(active&&scroll){
+  const bounds=timeline.getBoundingClientRect(),point=active.getBoundingClientRect();
+  const left=timeline.scrollLeft+point.left-bounds.left+(point.width-bounds.width)/2;
+  timeline.scrollTo({left,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
+}
+const map=L.map('map',{zoomControl:true,preferCanvas:true,zoomSnap:1,zoomAnimation:true,markerZoomAnimation:false}).setView([25.0417,121.5054],15);
+const tile=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors',keepBuffer:4,updateWhenIdle:true});tile.addTo(map);
+let gotTile=false;tile.on('tileload',()=>{gotTile=true;$('mapError').style.display='none'});setTimeout(()=>{if(!gotTile)$('mapError').style.display='block'},7000);
+const layer=L.layerGroup().addTo(map);
+// Retain one Leaflet marker and one decoded photo node for each site.
+const markerRecords=new Map(),photoLoads=new Map(),pinPhotos=new Map();
+let markersReady=false;
+const priorityRank={low:0,auto:1,high:2};
+function loadPhoto(path,priority='auto'){
+ let rec=photoLoads.get(path);
+ if(rec){if(priorityRank[priority]>priorityRank[rec.priority]){rec.priority=priority;rec.img.fetchPriority=priority}return rec.promise}
+ const img=new Image();img.alt='';img.draggable=false;img.decoding='async';img.fetchPriority=priority;
+ rec={img,priority,promise:null,cancel:null};
+ rec.promise=new Promise(resolve=>{
+  let settled=false;const finish=(result,retry=false)=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;rec.cancel=null;if(retry){photoLoads.delete(path);img.removeAttribute('src')}resolve(result)};
+  const timer=setTimeout(()=>finish(null,true),12000);
+  rec.cancel=()=>finish(null,true);
+  img.onerror=()=>finish(null);
+  img.onload=async()=>{try{if(typeof img.decode==='function')await img.decode();finish(img.naturalWidth?img:null)}catch{finish(null,true)}};
+ });photoLoads.set(path,rec);img.src=path;return rec.promise;
+}
+function imageSymbol(){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.4');svg.setAttribute('aria-hidden','true');svg.innerHTML='<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/>';return svg}
+function createMarker(site,i){
+ const root=document.createElement('div');root.className='photo-marker';
+ const tail=document.createElement('span');tail.className='pin-tail';
+ const frame=document.createElement('span');frame.className='pin-photo pin-fallback';frame.append(imageSymbol());
+ const badge=document.createElement('span');badge.className='marker-check';badge.setAttribute('aria-label','已尋回');badge.textContent='✓';badge.style.display='none';
+ root.append(tail,frame,badge);
+ const marker=L.marker([site.lat,site.lng],{icon:L.divIcon({html:root,className:'',iconSize:[40,52],iconAnchor:[18,46]}),title:site.name,keyboard:true,zIndexOffset:0});
+ marker.on('click',()=>select(i));layer.addLayer(marker);
+ return {marker,root,frame,badge,photo:null};
+}
+function renderMarkers(){
+ if(!markersReady)return;
+ sites.forEach((site,i)=>{
+  let rec=markerRecords.get(site.id);
+  if(!rec){rec=createMarker(site,i);markerRecords.set(site.id,rec)}
+  const active=selected===i,visited=done.has(site.id),ll=rec.marker.getLatLng();
+  if(ll.lat!==site.lat||ll.lng!==site.lng)rec.marker.setLatLng([site.lat,site.lng]);
+  rec.root.classList.toggle('active',active);rec.root.classList.toggle('visited',visited);
+  rec.badge.style.display=visited?'grid':'none';
+  rec.marker.setZIndexOffset(active?1000:0);
+  rec.marker.options.title=site.name;const el=rec.marker.getElement();if(el){el.title=site.name;el.setAttribute('aria-label',site.name)}
+  const photo=pinPhotos.get(site.id),locked=isLocked(site);
+  if(locked){if(!rec.frame.classList.contains('ar-locked')){rec.frame.replaceChildren(lockSymbol());rec.frame.classList.add('ar-locked');rec.frame.classList.remove('pin-fallback');rec.photo=null}rec.badge.style.display='none';}
+  else{const wasLocked=rec.frame.classList.contains('ar-locked');rec.frame.classList.remove('ar-locked');if(photo&&(rec.photo!==photo||wasLocked)){rec.frame.replaceChildren(photo);rec.frame.classList.remove('pin-fallback');rec.photo=photo;if(wasLocked){photo.classList.add('ar-pin-reveal');photo.addEventListener('animationend',()=>photo.classList.remove('ar-pin-reveal'),{once:true})}}else if(wasLocked){rec.frame.replaceChildren(imageSymbol());rec.frame.classList.add('pin-fallback')}}
+ });
+}
+setTimeout(()=>map.invalidateSize(),150);
+function isGiftQualified(){return arTasks().length>0&&arCompleted()===arTasks().length}
+function renderGiftEligibility(){
+ const qualified=isGiftQualified();
+ $('giftEligibilityRow').dataset.qualified=String(qualified);
+ $('giftEligibilityTitle').textContent=gt('領禮資格標題');
+ $('giftEligibilityText').textContent=gt(qualified?'領禮資格達標':'領禮資格未達標');
+ $('giftEligibilityProgress').textContent=`場內解鎖進度 ${arCompleted()}／${arTasks().length}`;
+}
+function giftTaskSignature(){return arTasks().map(s=>s.id).sort().join(',')}
+function hasSeenGiftAchievement(){if(giftAchievementSeenInPage)return true;try{return localStorage.getItem(GIFT_ACHIEVEMENT_KEY)===giftTaskSignature()}catch{return false}}
+function showGiftAchievement(){
+ if(!isGiftQualified()||hasSeenGiftAchievement())return false;
+ promptModal(gt('領禮達標提醒標題'),formatGameText('領禮達標提醒內容'),gt('領禮達標提醒按鈕'),'關閉');
+ $('dialog').dataset.kind='gift-achievement';
+ giftAchievementSeenInPage=true;arGiftPending=false;try{localStorage.setItem(GIFT_ACHIEVEMENT_KEY,giftTaskSignature())}catch{}
+ return true;
+}
+function refreshProgress(){renderGiftEligibility();$('progress').innerHTML=`集章簿　${done.size}／${sites.length}<br><span id="score">${currentScore()} 分</span>`;renderMarkers();renderPassport()}
+function openSheet(){setSheetExpanded(false);const app=document.querySelector('.app'),tl=document.querySelector('.timeline');app.style.setProperty('--header-timeline-height',Math.ceil(tl.getBoundingClientRect().bottom-app.getBoundingClientRect().top)+'px');$('sheet').classList.add('open');$('shade').classList.add('open')};function closeSheet(){setSheetExpanded(false);++sheetRequest;$('photoBox').removeAttribute('aria-busy');$('sheet').classList.remove('open');$('shade').classList.remove('open')};$('closeSheet').onclick=closeSheet;$('shade').onclick=closeSheet;
+// V95: free-height sheet. Only an explicit tap on the grip switches endpoints.
+function updateSheetGrip(expanded){const sheet=$('sheet'),grip=$('sheetGrip');sheet.classList.toggle('expanded',expanded);grip.setAttribute('aria-expanded',String(expanded));grip.setAttribute('aria-label',expanded?'縮回景點圖卡':'展開景點圖卡');}
+function setSheetExpanded(expanded){const sheet=$('sheet');sheet.classList.remove('positioned','dragging');sheet.style.removeProperty('--drag-height');updateSheetGrip(expanded);}
+$('sheetGrip').onclick=()=>setSheetExpanded(!$('sheet').classList.contains('expanded'));
+(()=>{const sheet=$('sheet'),scroller=sheet.querySelector('.sheet-scroll'),app=document.querySelector('.app');let gesture=null,suppressUntil=0,inertia=0;
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ function limits(){const max=Math.max(0,app.clientHeight-10);const timeline=parseFloat(getComputedStyle(app).getPropertyValue('--header-timeline-height'))||220;return {max,min:Math.min(max,app.clientHeight*.64,560,Math.max(0,app.clientHeight-timeline-6))};}
+ function stopInertia(){if(inertia){cancelAnimationFrame(inertia);inertia=0;}}
+ function begin(e){stopInertia();suppressUntil=0;if(e.touches.length!==1){if(gesture)finish(true);return}const content=!!e.target.closest('.sheet-scroll'),header=!!e.target.closest('.sheet-head,.sheet-grip');if((!content&&!header)||(!content&&e.target.closest('button:not(.sheet-grip),a,input,select,textarea'))||e.target.closest('input,select,textarea')){gesture=null;return}const t=e.touches[0];gesture={x:t.clientX,y:t.clientY,lastY:t.clientY,lastTime:performance.now(),velocity:0,header,height:sheet.getBoundingClientRect().height,mode:null,changed:false,lastAction:null};}
+ function resize(g,h){if(Math.abs(h-g.height)<.01)return;g.height=h;g.changed=true;sheet.style.setProperty('--drag-height',h+'px');sheet.classList.add('positioned','dragging');}
+ function move(e){if(!gesture)return;if(e.touches.length!==1){finish(true);return}const g=gesture,t=e.touches[0],dy=t.clientY-g.y,dx=t.clientX-g.x;
+  if(!g.mode){if(Math.abs(dy)<6&&Math.abs(dx)<6)return;if(Math.abs(dx)>Math.abs(dy)*1.15){g.mode='native';return}g.mode='vertical'}
+  if(g.mode==='native')return;if(e.cancelable)e.preventDefault();suppressUntil=Date.now()+400;
+  const step=t.clientY-g.lastY,now=performance.now(),dt=Math.max(1,now-g.lastTime),bounds=limits();let remaining=step,scrolled=0;
+  if(g.header){resize(g,clamp(g.height-step,bounds.min,bounds.max));}
+  else if(step<0){ // expand first, then scroll the content with any leftover movement
+   const increase=Math.min(-step,Math.max(0,bounds.max-g.height));resize(g,g.height+increase);remaining+=increase;
+   if(remaining<0){const before=scroller.scrollTop;scroller.scrollTop=before-remaining;scrolled=scroller.scrollTop-before;}
+  }else if(step>0){ // scroll back first, then shrink by the leftover movement
+   const before=Math.max(0,scroller.scrollTop);const back=Math.min(step,before);scroller.scrollTop=before-back;scrolled=scroller.scrollTop-before;remaining-=back;
+   if(remaining>0)resize(g,clamp(g.height-remaining,bounds.min,bounds.max));
+  }
+  g.lastAction=scrolled!==0&&((step<0&&remaining<0)||(step>0&&remaining<=0))?'scroll':'resize';
+  g.velocity=g.lastAction==='scroll'?(dt>85?scrolled/dt:g.velocity*.25+scrolled/dt*.75):0;g.lastY=t.clientY;g.lastTime=now;
+ }
+ function coast(g){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||performance.now()-g.lastTime>90)return;let v=clamp(g.velocity,-2.5,2.5),last=performance.now();if(Math.abs(v)<.12)return;function tick(now){if(!sheet.classList.contains('open')){inertia=0;return}const dt=Math.min(32,now-last);last=now;const before=scroller.scrollTop;scroller.scrollTop=before+v*dt;v*=Math.exp(-dt/115);if(Math.abs(v)<.07||Math.abs(scroller.scrollTop-before)<.5){inertia=0;return}inertia=requestAnimationFrame(tick)}inertia=requestAnimationFrame(tick)}
+ function finish(cancelled){const g=gesture;gesture=null;if(!g||g.mode!=='vertical')return;
+  if(g.changed){const h=clamp(g.height,limits().min,limits().max);sheet.style.setProperty('--drag-height',h+'px');sheet.classList.add('positioned');updateSheetGrip(h>limits().min+.5);sheet.getBoundingClientRect();sheet.classList.remove('dragging');}
+  suppressUntil=Date.now()+400;if(!cancelled&&g.lastAction==='scroll')coast(g);
+ }
+ sheet.addEventListener('touchstart',begin,{passive:true});sheet.addEventListener('touchmove',move,{passive:false});sheet.addEventListener('touchend',()=>finish(false),{passive:true});sheet.addEventListener('touchcancel',()=>finish(true),{passive:true});
+ sheet.addEventListener('click',e=>{if(Date.now()<suppressUntil&&e.target.closest('.sheet-grip,.sheet-scroll')){e.preventDefault();e.stopImmediatePropagation()}},true);
+})();
+
+
+function isMarketSite(s){return /中華商場/.test(String(s?.name||'').replace(/\s/g,''))}
+// V67: one visible roadside pin, one invisible alternate check-in center. Both use 100m.
+const MARKET_POINTS={
+ '愛棟':{lat:25.04485,lng:121.50855,other:{lat:25.04485,lng:121.50925}},
+ '信棟':{lat:25.04345,lng:121.50841,other:{lat:25.04345,lng:121.50904}},
+ '義棟':{lat:25.04160,lng:121.50842,other:{lat:25.04160,lng:121.50770}}
+};
+function marketPoint(name){return Object.entries(MARKET_POINTS).find(([k])=>String(name).includes(k))?.[1]}
+function checkinDistance(fix,site){return Math.min(distance(fix,site),...(site.other?[distance(fix,site.other)]:[]))}
+function marketNavTarget(s){
+ if(marketPoint(s.name))return `${s.lat},${s.lng}`;
+ if(s.navTarget)return s.navTarget;
+ const name=String(s.name||'').replace(/\s/g,'');
+ if(/愛棟|第四棟|第4棟/.test(name))return '臺北市萬華區中華路一段88號';
+ if(/信棟|第五棟|第5棟/.test(name))return '捷運西門站6號出口 臺北市';
+ if(/義棟|第六棟|第6棟/.test(name))return '臺北市萬華區長沙街二段2號';
+ return '臺北市萬華區中華路一段88號';
+}
+function navigationUrl(s){const destination=isMarketSite(s)?marketNavTarget(s):(s.navTarget||`${s.lat},${s.lng}`);return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&travelmode=walking`}
+function statusHtml(s){
+ const progress=`<strong>✓ 已尋回 · 領禮進度 ${arCompleted()}/${arTasks().length}</strong>`;
+ if(done.has(s.id))return progress+`<small>地圖標記已打勾；集章簿已記錄</small>`;
+ const photoUnlocked=Number.isInteger(s.photos?.[0]?.arIndex)&&arUnlocked.has(s.id);
+ if(!user)return photoUnlocked?progress+`<small>照片已解鎖；可自由前往戶外打卡</small>`:`<strong>走到景點附近，再按「到點打卡」</strong>`;
+ const d=checkinDistance(user,s),metres=Math.round(d),mins=Math.max(1,Math.ceil(d*1.3/70));
+ const distanceCopy=`距離約 ${metres>=1000?(d/1000).toFixed(1)+' 公里':metres+' 公尺'} · 粗估步行 ${mins} 分`;
+ const accuracyCopy=`為直線距離換算，非實際路線；定位誤差約 ${Math.round(user.accuracy)} 公尺`;
+ return photoUnlocked?progress+`<small>${distanceCopy}；${accuracyCopy}</small>`:`<strong>${distanceCopy}</strong><small>${accuracyCopy}</small>`;
+}
+function activePhoto(){return selectedPhoto||sites[selected]?.photos[0]||null}
+function updateStatus(){if(selected===null)return;const s=sites[selected],p=activePhoto();const locked=isLocked(s);$('sheet').classList.toggle('ar-locked-sheet',locked);$('navigation').classList.toggle('ar-sealed',locked);$('checkin').classList.toggle('ar-sealed',locked);
+ if(locked){$('sheetState').textContent='';$('checkin').textContent='◉ 到點打卡';$('checkin').disabled=false;$('playLink').style.display='none';return}
+ $('sheetState').innerHTML=statusHtml(s);const isDone=done.has(s.id);const hasImage=!!p&&p.available!==false;$('checkin').textContent=isDone?(hasImage?'◉ 開啟對照相機':'✓ 已尋回'):'◉ 到點打卡';$('checkin').disabled=isDone&&!hasImage;$('playLink').style.display=(p?.video&&isDone)?'inline':'none';const film=$('photoFilmButton');if(film)film.classList.toggle('visible',!!(p?.video&&isDone))}
+let galleryObserver=null,sheetRequest=0;
+let siteDataError="";
+const siteDataWarnings=new Map();
+function drawGallery(site){
+ galleryObserver?.disconnect();const gallery=$('eraGallery');gallery.replaceChildren();$('eraCollection').hidden=isLocked(site);if(isLocked(site))return;
+ const warning=siteDataError||siteDataWarnings.get(site.id);if(warning){const note=document.createElement('p');note.className='era-empty';note.textContent=warning;note.setAttribute('role','status');gallery.append(note)}
+ if(site.photos.length<2){const empty=document.createElement('p');empty.className='era-empty';empty.textContent='暫無資料';gallery.append(empty);return;}
+ if('IntersectionObserver' in window)galleryObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){galleryObserver.unobserve(entry.target);entry.target.loadThumbnail()}}},{root:document.querySelector('.sheet-scroll'),rootMargin:'260px 0px 420px 0px'});
+ for(const p of sortedPhotos(site)){
+  const b=document.createElement('button');b.type='button';b.className='era-card';b.dataset.photo=p.id;b.setAttribute('aria-pressed',String(p===activePhoto()));
+  const frame=document.createElement('span');frame.className='era-thumb';const label=document.createElement('span');label.textContent=photoLabel(site,p);if(p.name&&p.name!==site.name){const nameLabel=document.createElement('span');nameLabel.textContent=p.name;nameLabel.style.display='block';label.append(nameLabel)}b.append(frame,label);gallery.append(b);
+  frame.loadThumbnail=async()=>{const img=await resolvePreview(p,'low');if(img&&frame.isConnected){const copy=await readyCopy(img);if(frame.isConnected){copy.alt='';frame.replaceChildren(copy)}}else if(frame.isConnected){frame.replaceChildren(imageSymbol());frame.setAttribute('aria-label','照片尚未提供')}};
+  if(galleryObserver)galleryObserver.observe(frame);else frame.loadThumbnail();
+  b.onclick=()=>{showPhoto(p);document.querySelector('.sheet-scroll').scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
+ }
+}
+function sortedPhotos(site){return [...site.photos].sort((a,b)=>(a.year??Infinity)-(b.year??Infinity)||a.index-b.index)}
+function photoLabel(site,p){const same=sortedPhotos(site).filter(x=>x.era===p.era);return p.era+(same.length>1?' · '+(same.indexOf(p)+1):'')}
+let sheetDisplayed=null;
+function applyPhotoInfo(site,p){
+ selectedPhoto=p;
+ $('sheetEra').textContent=`${p.era}${p.roc?' · '+p.roc:''} · 歷史片段 ${String(selected+1).padStart(2,'0')} / ${String(sites.length).padStart(2,'0')}`;
+ const heading=splitSiteName(p.name||site.name);$('sheetTitle').textContent=heading.title;const locationInfo=[site.now,heading.subtitle].filter(Boolean).join(' · ');$('sheetNow').textContent=locationInfo;$('sheetNow').hidden=!locationInfo;$('sheetStory').textContent=p.story;$('marketReminder').hidden=!isMarketSite(site);
+ $('archive').href=p.archive||'#';$('archive').style.display=p.archive&&!isLocked(site)?'':'none';
+ $('eraGallery').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.photo===p.id)));
+ setEpoch();updateStatus();
+}
+async function readyCopy(image){const copy=image.cloneNode();try{await copy.decode()}catch{}return copy}
+function installSheetImage(site,p,image,animate=true){
+ const box=$('photoBox');const film=document.createElement('button');film.type='button';film.id='photoFilmButton';film.className='photo-film-btn';film.textContent='▷ 看動圖';film.onclick=openFilm;
+ if(image){image.alt=(p.name||site.name)+' '+p.era+'歷史照片';image.classList.toggle('photo-arrive',animate);box.replaceChildren(image,film)}
+ else{const msg=document.createElement('div');msg.className='no-photo';msg.textContent='館藏照片待補';box.replaceChildren(msg,film)}
+ sheetDisplayed=p;$('photoLabel').textContent=(p.name&&p.name!==site.name?splitSiteName(p.name).title+' · ':'')+(image?'臺北市立圖書館數位典藏':'館藏原圖待提供');
+ applyPhotoInfo(site,p);
+}
+async function showPhoto(p){
+ if(selected===null||!p)return;const site=sites[selected],token=++sheetRequest,box=$('photoBox');
+ const current=()=>token===sheetRequest&&sites[selected]===site;
+ if(isLocked(site)){renderLockedPhoto(site);return}
+ const reveal=arRevealId===site.id; if(reveal)arRevealId=null;
+ box.setAttribute('aria-busy','true');
+ // Request full size in parallel with thumbnail; commit whichever usable image is ready first.
+ const original=resolveOriginal(p,'high');const preview=resolvePreview(p,'high');
+
+ let first=await Promise.race([original.then(image=>({image,full:true})),preview.then(image=>({image,full:false}))]);
+ if(!first.image){first=first.full?{image:await preview,full:false}:{image:await original,full:true}}
+ if(!current())return;
+ const copy=first.image?await readyCopy(first.image):null;if(!current())return;
+ installSheetImage(site,p,copy,!!sheetDisplayed&&sheetDisplayed!==p);if(reveal&&copy){copy.classList.add('ar-photo-reveal');copy.addEventListener('animationend',()=>copy.classList.remove('ar-photo-reveal'),{once:true})}box.removeAttribute('aria-busy');if(reveal)scheduleArGiftAfterReveal();
+ checkVideo(p).then(()=>{if(current())updateStatus()});
+ if(!first.full&&first.image){
+  if(reveal&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(r=>setTimeout(r,850));
+  const full=await original;if(!full||full.src===first.image.src||!current())return;
+  const upgraded=await readyCopy(full);if(!current())return;
+  // Upgrade silently; leave film button, metadata and active controls in place.
+  upgraded.alt=copy.alt;upgraded.classList.remove('photo-arrive');const old=box.querySelector('img');if(old)old.replaceWith(upgraded);updateStatus();
+ }
+}
+// Show the navigation introduction only once per browser, with a session fallback.
+const GPS_TIP_KEY='cx_gps_tip_seen';let gpsTipShown=false;
+function gpsTipSeen(){if(gpsTipShown)return true;try{return localStorage.getItem(GPS_TIP_KEY)==='1'}catch{return false}}
+function markGpsTipSeen(){gpsTipShown=true;try{localStorage.setItem(GPS_TIP_KEY,'1')}catch{}}
+function select(i,p=null){
+ const site=sites[i],next=p||site.photos[0],sameSite=selected===i;
+ selected=i;
+ if(!sameSite||!sheetDisplayed){selectedPhoto=next;sheetDisplayed=null;const box=$('photoBox');const placeholder=document.createElement('div');placeholder.className='photo-placeholder';placeholder.setAttribute('aria-hidden','true');box.replaceChildren(placeholder);$('photoLabel').textContent='';applyPhotoInfo(site,next)}
+ drawGallery(site);showPhoto(next);renderMarkers();openSheet();document.querySelector('.sheet-scroll').scrollTop=0;
+ if(isLocked(site)){if(!arTipSeen()){markArTip();arInfo(gt('場內首次提醒內容'))}return}
+ if(!gpsTipSeen()){
+  markGpsTipSeen();
+  promptModal(gt('景點GPS提示標題'),gt('景點GPS提示內容'),gt('景點GPS導航按鈕'),gt('景點GPS確認按鈕'),()=>{if(sites[selected]===site)$('navigation').click()});
+ }
+}
+
+function distance(a,b){const rad=x=>x*Math.PI/180, dlat=rad(a.lat-b.lat),dlng=rad(a.lng-b.lng),h=Math.sin(dlat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dlng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
+function resetYearChoices(){$('cameraReminderOption').hidden=true;$('cameraSkipReminder').checked=false;$('yearChoices').replaceChildren();$('yearChoices').hidden=true;$('dialogConfirm').hidden=false;}
+function promptModal(title,text,confirm='確認',cancel='取消',fn=()=>{}){resetYearChoices();$('dialogTitle').textContent=title;richText($('dialogText'),text);$('dialog').classList.toggle('gps-intro',title===gt('景點GPS提示標題'));$('dialog').dataset.kind=title===gt('景點GPS提示標題')?'gps':title===gt('相機提醒標題')?'camera':title===gt('數位典藏標題')?'archive':title===gt('中華商場安全提醒標題')||/失敗|不足|未成功|清除所有|無法/.test(title)?'warning':/成功|完成|到囉/.test(title)?'success':'info';$('dialog').removeAttribute('inert');$('dialogConfirm').textContent=confirm.replace(/^↗\s*/, '');if(title===gt('景點GPS提示標題')||/^↗/.test(confirm)){const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 24 24');arrow.setAttribute('class','nav-arrow');arrow.setAttribute('aria-hidden','true');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M5 19L19 5M9 5h10v10');arrow.append(path);$('dialogConfirm').prepend(arrow);}$('dialogCancel').textContent=cancel;activePrompt=fn;$('dialog').classList.add('open');$('dialogScroll').scrollTop=0}
+function closePrompt(){$('dialog').classList.remove('open');$('dialog').setAttribute('inert','');activePrompt=null};$('dialogCancel').onclick=closePrompt;$('dialogConfirm').onclick=()=>{const fn=activePrompt;closePrompt();if(fn)fn()};
+let userMarker=null,accuracyCircle=null;
+function updateUser(pos){const c=pos.coords;user={lat:c.latitude,lng:c.longitude,accuracy:c.accuracy};const ll=[user.lat,user.lng];if(!userMarker){userMarker=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#377dda',fillOpacity:1}).addTo(map);accuracyCircle=L.circle(ll,{radius:user.accuracy,color:'#5598ea',weight:1,fillColor:'#79b1f4',fillOpacity:.12}).addTo(map)}else{userMarker.setLatLng(ll);accuracyCircle.setLatLng(ll).setRadius(user.accuracy)}updateStatus()}
+function getPosition(callback){
+ if(!navigator.geolocation){promptModal('無法定位','此瀏覽器不支援定位，仍可看照片及導航。','知道了','關閉');return}
+ if(!window.isSecureContext){promptModal('需要安全網址','請使用 HTTPS 網址開啟遊戲，才能取得手機 GPS。','知道了','關閉');return}
+ $('locate').setAttribute('aria-label','定位中');
+ navigator.geolocation.getCurrentPosition(pos=>{$('locate').setAttribute('aria-label','回到我的位置');updateUser(pos);callback?.(pos)},err=>{
+   $('locate').setAttribute('aria-label','定位到我的位置');
+   const reason=err.code===1?'請在瀏覽器設定允許定位後再試。':err.code===2?'目前抓不到位置，請移到較開闊的位置。':'定位等待逾時，請再試一次。';
+   promptModal('定位未成功',reason,'知道了','關閉')
+ },{enableHighAccuracy:true,maximumAge:3000,timeout:18000})
+}
+function stampNow(s){
+ if(isLocked(s)){arInfo(gt('場內打卡封印提示'));return}
+ if(done.has(s.id))return;
+ const next=new Set([...done,s.id]);
+ try{persistProgress(next)}catch(err){
+   console.warn('打卡保存失敗',err);
+   promptModal('集章尚未保存','瀏覽器目前無法儲存集章紀錄，因此這次還沒有蓋章。請確認不是無痕瀏覽或已封鎖網站儲存空間，然後再試一次。','知道了','關閉');
+   return;
+ }
+ const wasQualified=isGiftQualified();
+ done=next;
+ refreshProgress();updateStatus();
+ if(!wasQualified&&showGiftAchievement())return;
+ promptModal('尋回成功！',`「${splitSiteName(s.name).title}」已集章！＋${perSiteLabel()} 分，目前 ${currentScore()}／100 分。`,activePhoto()?.available!==false?'開啟對照相機':'查看集章簿','繼續探索',()=>{if(activePhoto()?.available!==false)openCamera();else showPassport()})
+}
+function verifyCheckin(pos){if(selected===null)return;const s=sites[selected];if(isLocked(s)){arInfo(gt('場內打卡封印提示'));return}const fix={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy};const d=checkinDistance(fix,s);
+ if(fix.accuracy>75){promptModal('定位精度不足',`目前 GPS 誤差約 ${Math.round(fix.accuracy)} 公尺，請到較開闊處再按一次「到點打卡」。`,'知道了','關閉');return}
+ if(d>s.radius){promptModal('還沒到喔',`距離「${splitSiteName(s.name).title}」約 ${Math.round(d)} 公尺。${isMarketSite(s)?'請於中華路兩側人行道通行，抵達景點附近後再按「到點打卡」，勿進入車道。':'抵達附近後再按「到點打卡」。'}`,'繼續尋找','關閉');return}
+ promptModal('到囉！',`已抵達「${splitSiteName(s.name).title}」附近，現在集章嗎？`,'確認蓋章','稍後',()=>stampNow(s))
+}
+$('locate').onclick=()=>getPosition(pos=>map.panTo([pos.coords.latitude,pos.coords.longitude]));
+$('checkin').onclick=()=>{if(selected===null)return;const s=sites[selected];if(isLocked(s)){arInfo(gt('場內打卡封印提示'));return}if(done.has(s.id)){openCamera();return}promptModal('啟用 GPS 打卡？','打卡需取得您的位置，確認是否抵達景點附近。','啟用並確認','暫不啟用',()=>getPosition(verifyCheckin))};
+function splitSiteName(value){
+ const raw=String(value||'');let main='',note='',depth=0;const notes=[];
+ for(const ch of raw){
+  if(ch==='（'||ch==='('){if(depth===0)note='';depth++;continue}
+  if(ch==='）'||ch===')'){if(depth){depth--;if(!depth){if(note.trim())notes.push(note.trim());note=''}continue}}
+  if(depth)note+=ch;else main+=ch;
+ }
+ if(depth&&note)main+='（'+note;
+ return {title:main.trim()||raw.trim(),subtitle:notes.join(' · ')};
+}
+function escapeText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function loadPassportStamps(){
+ if(!$('passportOverlay').classList.contains('open'))return;
+ for(const node of $('stampGrid').querySelectorAll('.imprint[data-stamp]')){
+  if(node.dataset.requested)continue;node.dataset.requested='1';
+  const id=node.dataset.stamp;if(!/^q(?:[1-9]|1[0-7])$/.test(id))continue;
+  const art=new Image();art.alt='專屬集章';art.width=74;art.height=74;art.decoding='async';
+  art.onload=()=>{if(!node.isConnected)return;const points=document.createElement('em');points.textContent='＋'+perSiteScore();node.classList.add('has-art');node.replaceChildren(art,points)};
+  art.onerror=()=>{}; // Keep the existing 尋回 imprint if the file is missing.
+  art.src='./stamps/'+id+'.webp';
+ }
+}
+function renderPassport(){
+ $('passportSummary').textContent=`已集 ${done.size}／${sites.length} 景 · ${currentScore()} 分`;
+ $('stampGrid').innerHTML=sites.map((s,i)=>`<div class="stamp-cell ${done.has(s.id)?'stamped':''}"><small>NO. ${String(i+1).padStart(2,'0')} · ${escapeText(s.era)}</small><b>${escapeText(splitSiteName(s.name).title)}</b><div class="imprint" ${done.has(s.id)?`data-stamp="${escapeText(s.id)}"`:''}>${done.has(s.id)?`尋回<em>＋${perSiteScore()}</em>`:'未尋<em>　</em>'}</div></div>`).join('');
+ loadPassportStamps();
+}
+function showPassport(){if(!siteDataReady)return;renderPassport();$('passportOverlay').classList.add('open');loadPassportStamps()}
+$('progress').onclick=showPassport;
+$('clearProgress').onclick=()=>promptModal('清除所有遊戲紀錄？','將刪除這個瀏覽器內的所有集章、分數及場內解鎖紀錄。刪除後無法復原，確定清除嗎？','確認清除','取消',()=>{
+ try{
+   [SAVE_KEY,...LEGACY_KEYS,AR_UNLOCK_KEY,GIFT_ACHIEVEMENT_KEY].forEach(k=>localStorage.removeItem(k));
+   sessionStorage.removeItem(SAVE_KEY);
+   const remained=[SAVE_KEY,...LEGACY_KEYS,AR_UNLOCK_KEY,GIFT_ACHIEVEMENT_KEY].some(k=>localStorage.getItem(k)!==null);
+   if(remained){promptModal('清除未完成','瀏覽器未能移除全部遊戲紀錄，請檢查網站資料存取權限。','知道了','關閉');return}
+   done.clear();arUnlocked.clear();giftAchievementSeenInPage=false;arGiftPending=false;clearTimeout(arGiftRevealTimer);arGiftRevealTimer=0;selected=null; renderMarkers();setEpoch();refreshProgress();closeSheet();
+   promptModal('清除完成','所有景點的集章、分數及場內解鎖紀錄已刪除，地圖標記已恢復未完成狀態。','知道了','關閉');
+ }catch(err){promptModal('清除失敗','瀏覽器無法存取本機儲存，請到瀏覽器的網站資料設定手動移除。','知道了','關閉')}
+});
+// 外部選單連結：與 index.html 同層的 連結資料.txt（UTF-8、Tab 分隔）。
+const MENU_LINKS={about:'',event:'',survey:''};
+const MENU_ITEMS=[['menuAbout','about','關於我們','臺北市立圖書館'],['menuEvent','event','活動資訊','查看活動內容與最新消息'],['menuSurvey','survey','填問卷','分享你的尋影體驗']];
+function parseMenuLinks(text){
+ const rows=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(s=>s.trim());
+ const header=(rows.shift()||'').split('\t').map(v=>v.trim());
+ if(header[0]!=='ITEM_'||header[1]!=='連結')throw new Error('連結資料.txt 欄位不符');
+ const result={about:'',event:'',survey:''};
+ for(const row of rows){
+  const [label,value='']=row.split('\t');const item=MENU_ITEMS.find(x=>x[2]===label.trim());if(!item)continue;
+  const raw=value.trim();if(!raw)continue;
+  try{const url=new URL(raw);if(['http:','https:'].includes(url.protocol)&&url.hostname&&!url.username&&!url.password)result[item[1]]=url.href}catch{}
+ }
+ return result;
+}
+async function loadMenuLinks(){
+ try{const response=await fetch('./連結資料.txt',{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);Object.assign(MENU_LINKS,parseMenuLinks(await response.text()));}
+ catch(err){console.info('未載入連結資料.txt，保留未公布狀態。',err.message)}
+ for(const [id,key,label,subtitle] of MENU_ITEMS)configureMenuLink(id,key,subtitle,label);
+} 
+function menuView(rules=false){
+ $('menuMain').hidden=rules;$('menuRulesBody').hidden=!rules;
+ $('menuTitle').textContent=rules?gt('遊戲規則標題'):'尋影指南';
+ $('closeHelp').setAttribute('aria-label',rules?'返回尋影指南':'關閉功能選單');
+}
+function closeHelpMenu(){ $('helpOverlay').classList.remove('open');$('helpReel').setAttribute('aria-expanded','false');$('helpReel').focus({preventScroll:true}) }
+$('helpReel').onclick=()=>{menuView();$('helpOverlay').classList.add('open');$('helpReel').setAttribute('aria-expanded','true');$('closeHelp').focus({preventScroll:true})};
+$('menuRules').onclick=()=>{renderGiftEligibility();menuView(true);$('menuBack').focus({preventScroll:true})};
+function returnToHelpMenu(){menuView();$('menuRules').focus({preventScroll:true})}
+function backOrCloseHelp(){if(!$('menuRulesBody').hidden)returnToHelpMenu();else closeHelpMenu()}
+$('menuBack').onclick=returnToHelpMenu;
+$('closeHelp').onclick=backOrCloseHelp;
+$('helpStart').onclick=closeHelpMenu;
+$('helpOverlay').addEventListener('click',e=>{if(e.target===$('helpOverlay'))closeHelpMenu()});
+$('helpOverlay').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();backOrCloseHelp();return}
+ if(e.key==='Tab'){
+  const focusable=[...$('helpOverlay').querySelectorAll('button,a[href]')].filter(el=>el.getClientRects().length);
+  if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ }
+});
+function configureMenuLink(id,key,subtitle,label){
+ const el=$(id),url=MENU_LINKS[key];
+ if(/^https?:\/\//i.test(url)){
+  const link=document.createElement('a');link.id=id;link.className=el.className;link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  while(el.firstChild)link.append(el.firstChild);link.querySelector('.menu-copy small').textContent=subtitle;link.querySelector('.menu-arrow path').setAttribute('d','M5 3h8v8m0-8-9 9');el.replaceWith(link);
+ }else {el.querySelector('.menu-copy small').textContent='連結尚未公布';el.onclick=()=>{promptModal('敬請期待',`${label}連結尚未公布。`,'知道了','關閉')};}
+}
+for(const [id,key,label,subtitle] of MENU_ITEMS)configureMenuLink(id,key,subtitle,label);
+loadMenuLinks();
+$('closePassport').onclick=()=>$('passportOverlay').classList.remove('open');
+$('passportOverlay').addEventListener('click',e=>{if(e.target===$('passportOverlay'))$('passportOverlay').classList.remove('open')});
+$('navigation').onclick=()=>{if(selected===null)return;const s=sites[selected];if(isLocked(s)){arInfo(gt('場內導航封印提示'));return}const go=()=>window.open(navigationUrl(s),'_blank','noopener');if(isMarketSite(s)){promptModal(gt('中華商場安全提醒標題'),gt('中華商場導航提醒'),'繼續導航','取消',go);return}go()};
+function openFilm(){if(selected===null)return;const s=sites[selected],p=activePhoto();if(isLocked(s)||!p?.video||!done.has(s.id))return;$('vid').src=p.video;$('videoOverlay').classList.add('open');$('vid').play().catch(()=>{})}
+$('playLink').onclick=e=>{e.preventDefault();openFilm()};$('closeVideo').onclick=()=>{$('vid').pause();$('vid').removeAttribute('src');$('vid').load();$('videoOverlay').classList.remove('open')};
+
+let cameraStream=null;
+let cameraDx=0,cameraDy=0,cameraOpacity=58,cameraZoom=100,cameraHidden=false;
+function syncCamera(){
+ const photo=$('cameraHistoric');
+ photo.style.setProperty('--dx',cameraDx+'px');photo.style.setProperty('--dy',cameraDy+'px');
+ photo.style.setProperty('--zoom',String(cameraZoom/100));
+ photo.style.setProperty('--opacity',String(cameraHidden?0:cameraOpacity/100));
+ $('opacityValue').textContent=cameraOpacity+'%';$('zoomValue').textContent=cameraZoom+'%';
+}
+function cameraMessage(message){const element=$('cameraError');element.textContent=message;element.style.display=message?'block':'none'}
+let cameraRequest=0;
+function cameraEraStatus(message){const el=$('cameraEraStatus');el.textContent=message;el.hidden=!message}
+function drawCameraEra(site,p){const track=$('cameraEraTrack');track.replaceChildren();$('cameraEra').hidden=false;cameraEraStatus('');if(site.photos.length<2){cameraEraStatus('暫無資料');return;}
+ for(const photo of sortedPhotos(site)){const b=document.createElement('button');b.type='button';b.className='camera-era-point';b.dataset.photo=photo.id;b.setAttribute('aria-pressed',String(photo===p));const dot=document.createElement('i');const label=document.createElement('span');label.textContent=photoLabel(site,photo);b.append(dot,label);b.onclick=()=>switchCameraPhoto(site,photo);track.append(b)}
+ const current=track.querySelector('[aria-pressed="true"]');if(current)track.scrollLeft=current.offsetLeft-track.offsetLeft-(track.clientWidth-current.clientWidth)/2;
+}
+async function switchCameraPhoto(site,p){const token=++cameraRequest;cameraEraStatus('');const img=await resolveOriginal(p,'high');if(token!==cameraRequest||!$('cameraOverlay').classList.contains('open'))return;if(!img){cameraEraStatus('這張歷史照片尚未提供');return}
+ selectedPhoto=p;$('cameraTitle').textContent=(p.name||site.name)+' · 實景對照';$('cameraHistoric').src=img.src;showPhoto(p);cameraDx=0;cameraDy=0;cameraZoom=100;cameraHidden=false;$('zoomRange').value='100';syncCamera();setEpoch();$('cameraEraTrack').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.photo===p.id)));cameraEraStatus('');
+}
+const CAMERA_TIP_KEY='cx_camera_tip_skip_v1';let cameraTipSkipped=false;
+function cameraTipSeen(){if(cameraTipSkipped)return true;try{return localStorage.getItem(CAMERA_TIP_KEY)==='1'}catch{return false}}
+function markCameraTipSeen(){cameraTipSkipped=true;try{localStorage.setItem(CAMERA_TIP_KEY,'1')}catch{}}
+function openCamera(){
+ if(selected===null)return;const s=sites[selected];if(isLocked(s)){arInfo(gt('場內打卡封印提示'));return}
+ if(!done.has(s.id)){promptModal('尚未尋回','請先到現場完成 GPS 打卡，再開啟對照相機。','知道了','關閉');return}
+ const p=activePhoto();if(!p)return;
+ const launch=()=>{if(sites[selected]===s&&activePhoto()===p)startCamera()};
+ if(cameraTipSeen()){
+  if(isMarketSite(s)){promptModal(gt('中華商場安全提醒標題'),gt('中華商場安全提醒'),gt('相機確認按鈕'),gt('相機取消按鈕'),launch);return}
+  launch();return;
+ }
+ promptModal(gt('相機提醒標題'),gt('相機提醒內容')+(isMarketSite(s)?'\n'+gt('中華商場安全提醒'):''),gt('相機確認按鈕'),gt('相機取消按鈕'),()=>{if(sites[selected]===s&&activePhoto()===p){if($('cameraSkipReminder').checked)markCameraTipSeen();launch()}});
+ $('cameraSkipLabel').textContent=gt('相機不再提醒');$('cameraReminderOption').hidden=false;
+}
+async function startCamera(){
+ if(selected===null)return;
+ const s=sites[selected];
+ if(!done.has(s.id)){promptModal('尚未尋回','請先到現場完成 GPS 打卡，再開啟對照相機。','知道了','關閉');return}
+ const p=activePhoto();if(!p)return;const token=++cameraRequest;const image=await resolveOriginal(p);if(token!==cameraRequest||sites[selected]!==s||activePhoto()!==p)return;if(!image){promptModal('歷史照片待補','這張歷史照片暫時無法開啟實景對照。','知道了','關閉');return}
+ $('cameraTitle').textContent=(p.name||s.name)+' · 實景對照';$('cameraHistoric').src=image.src;drawCameraEra(s,p);
+ cameraDx=0;cameraDy=0;cameraOpacity=58;cameraZoom=100;cameraHidden=false;
+ $('opacityRange').value='58';$('zoomRange').value='100';syncCamera();cameraMessage('');
+ $('cameraHint').textContent=(isMarketSite(s)?gt('中華商場安全提醒')+' ':'')+'移動手機尋找相似角度；拖曳老照片可微調位置。此為手動實景疊合，非自動對位 AR。';
+ $('cameraOverlay').classList.add('open');closeSheet();
+ if(!window.isSecureContext){cameraMessage('需要 HTTPS 網址才能開啟手機相機。');return}
+ if(!navigator.mediaDevices?.getUserMedia){cameraMessage('這個瀏覽器不支援網頁相機，請改用 Chrome 或 Safari 並確認權限。');return}
+ try{
+   cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+   if(!$('cameraOverlay').classList.contains('open')){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;return}
+   const feed=$('cameraFeed');feed.srcObject=cameraStream;
+   await feed.play().catch(()=>{});
+ }catch(err){cameraMessage(err?.name==='NotAllowedError'?'相機權限未允許。請在網站設定開啟相機權限，再重新進入。':'無法啟動相機，請確認沒有其他 App 正在使用鏡頭。')}
+}
+function closeCamera(){
+ ++cameraRequest;
+ $('cameraOverlay').classList.remove('open');
+ if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
+ const feed=$('cameraFeed');feed.pause();feed.srcObject=null;
+}
+$('cameraClose').onclick=closeCamera;
+$('opacityRange').oninput=e=>{cameraOpacity=+e.target.value;cameraHidden=false;syncCamera()};
+$('zoomRange').oninput=e=>{cameraZoom=+e.target.value;syncCamera()};
+$('cameraReset').onclick=()=>{cameraDx=0;cameraDy=0;cameraOpacity=58;cameraZoom=100;cameraHidden=false;$('opacityRange').value='58';$('zoomRange').value='100';syncCamera()};
+$('cameraFlip').onclick=()=>{cameraHidden=!cameraHidden;syncCamera()};
+let dragStart=null;
+const historic=$('cameraHistoric');
+historic.addEventListener('pointerdown',e=>{dragStart={x:e.clientX,y:e.clientY,dx:cameraDx,dy:cameraDy};historic.setPointerCapture(e.pointerId)});
+historic.addEventListener('pointermove',e=>{if(!dragStart)return;cameraDx=dragStart.dx+e.clientX-dragStart.x;cameraDy=dragStart.dy+e.clientY-dragStart.y;syncCamera()});
+historic.addEventListener('pointerup',()=>dragStart=null);
+historic.addEventListener('pointercancel',()=>dragStart=null);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cameraStream)closeCamera()});
+
+
+// TXT 是景點清單的來源；有效完整清單取代內建清單，讀取失敗則保留八景備援。
+function mediaPhoto(id,site,fields={},index=0){
+ // qN is always the representative photo; qN_1, qN_2 ... are independent historical images.
+ const names=[id];
+ return {...fields,id,index,originals:names.map(n=>'images/'+n+'.jpg'),thumbs:names.map(n=>'images/thumbs/'+n+'.webp'),videos:names.map(n=>'videos/'+n+'.mp4'),available:undefined,video:null};
+}
+function initFallbackPhotos(){for(const s of sites){if(isMarketSite(s))s.radius=100;s.photos=[mediaPhoto(s.id,s,{name:s.name,era:s.era,roc:s.roc,year:s.year,story:s.story,archive:s.archive})]}}
+function parseEditableSites(text){
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(line=>line.trim());
+ const header=(lines.shift()||'').split('\t').map(s=>s.trim());
+ if(['num','名稱','年代','民國','說明文','座標'].some((col,i)=>header[i]!==col))throw new Error('TXT 欄位不符（請使用 Tab 分隔六欄）');
+ const archiveCol=header.indexOf('館藏連結'),navCol=header.indexOf('導航目的地'),otherCol=header.indexOf('備用打卡座標'),arCol=header.indexOf('MindAR順序');const arSeen=new Set();const base=new Map(sites.map(s=>[s.id,s])),groups=new Map(),seen=new Set();
+ for(const line of lines){
+  const parts=line.split('\t');while(parts.length<6)parts.push('');const [rawId,name,era,roc,story,coords]=parts;
+  const id=rawId.trim(),match=/^(q[1-9]\d*)(?:_([1-9]\d*))?$/.exec(id);if(!match)throw new Error('景點編號無效：'+id);
+  if(seen.has(id)){const msg='資料編號重複：'+id+'（已保留第一筆，請將其他照片改為不同編號）';siteDataWarnings.set(match[1],msg);console.warn(msg);continue}
+  const group=match[1],index=Number(match[2]||0);if(!groups.has(group))groups.set(group,[]);const rows=groups.get(group);if(rows.some(r=>r.index===index))throw new Error('代表照片重複：'+id);
+  const arRaw=arCol<0?'':(parts[arCol]||'').trim();let arIndex=null;
+  if(arRaw){if(!/^[1-9]\d*$/.test(arRaw)||!Number.isSafeInteger(Number(arRaw)))throw Error('MindAR順序必須為正整數：'+id);if(index!==0)throw Error('MindAR順序請填主景點照片：'+id);arIndex=Number(arRaw)-1;if(arSeen.has(arIndex))throw Error('MindAR順序重複：'+arRaw);arSeen.add(arIndex)}
+  seen.add(id);rows.push({id,index,arIndex,name:name.trim(),era:era.trim(),roc:roc.trim(),story:story.trim(),coords:coords.trim(),archive:archiveCol<0?'':(parts[archiveCol]||'').trim(),navTarget:navCol<0?'':(parts[navCol]||'').trim(),otherCoords:otherCol<0?'':(parts[otherCol]||'').trim()});
+ }
+ const result=[];
+ for(const [id,rows] of groups){
+  const old=base.get(id),main=rows.find(r=>r.index===0);if(!main)throw new Error('缺少主景點資料：'+id);const name=main.name||old?.name;if(!name)throw new Error('景點名稱缺失：'+id);
+  const pair=main.coords.replace(/，/g,',').split(',').map(v=>v.trim());const nums=pair.map(Number);const valid=pair.length===2&&pair.every(Boolean)&&nums.every(Number.isFinite)&&Math.abs(nums[0])<=90&&Math.abs(nums[1])<=180;
+  const lat=valid?nums[0]:(!main.coords?old?.lat:NaN),lng=valid?nums[1]:(!main.coords?old?.lng:NaN);if(!Number.isFinite(lat)||!Number.isFinite(lng))throw new Error('座標缺失或無效：'+id);
+  const mp=marketPoint(name),alt=main.otherCoords.replace(/，/g,',').split(',').map(x=>x.trim()),an=alt.map(Number);
+  const customOther=alt.length===2&&alt.every(Boolean)&&an.every(Number.isFinite)&&Math.abs(an[0])<=90&&Math.abs(an[1])<=180?{lat:an[0],lng:an[1]}:null;
+  const site={...old,id,name,lat:customOther?lat:(mp?.lat??lat),lng:customOther?lng:(mp?.lng??lng),other:customOther??mp?.other??null,radius:isMarketSite({name})?100:90,navTarget:main.navTarget||'',now:isMarketSite({name})?('今・中華路一段／'+(/愛棟/.test(name)?'漢口街至武昌街':/信棟/.test(name)?'武昌街至成都路':/義棟/.test(name)?'成都路至長沙街':'兩側人行道')):(main.navTarget?'今・'+main.navTarget.replace(/^臺北市(?:萬華區|中正區)/,''):old?.now||''),photos:[]};
+  for(const r of rows){const era=r.era||(r.index===0?old?.era:'');const matched=era?.match(/(?:16|17|18|19|20)\d{2}/);const year=matched?Number(matched[0]):null;if(year===null&&era&&era!=='年代待確認')throw new Error('年代無效：'+r.id);const displayEra=era||'年代待確認';
+   let archive=null;if(r.archive){try{const u=new URL(r.archive);if(['https:','http:'].includes(u.protocol))archive=u.href}catch{}}else if(r.index===0&&!(id==='q2'&&name!==old?.name))archive=old?.archive||null;
+   const photo=mediaPhoto(r.id,site,{name:r.name||name,era:displayEra,year,roc:r.roc||(r.index===0?old?.roc||'':''),story:r.story,archive,arIndex:r.arIndex},r.index);site.photos.push(photo);
+  }
+  site.photos.sort((a,b)=>a.index-b.index);Object.assign(site,{era:site.photos[0].era,roc:site.photos[0].roc,year:site.photos[0].year,story:site.photos[0].story});result.push(site);
+ }
+ if(!result.length)throw new Error('無有效景點');if([...arSeen].some(i=>i>=arSeen.size))throw Error('MindAR順序需從1連續編號，不能跳號');return result;
+}
+initFallbackPhotos();
+async function loadEditableSites(){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
+ try{
+  const response=await fetch('./景點資料.txt',{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const entries=parseEditableSites(await response.text());
+  sites.splice(0,sites.length,...entries);validIds.clear();sites.forEach(s=>validIds.add(s.id));
+  console.info('景點資料.txt 載入成功：'+sites.length+' 景，'+sites.reduce((n,s)=>n+s.photos.length,0)+' 張照片資料',sites.flatMap(s=>s.photos.map(p=>({編號:p.id,年代:p.era,民國:p.roc}))));
+ }catch(err){siteDataWarnings.clear();siteDataError='景點資料.txt 未成功載入，暫用內建資料。'+(location.protocol==='file:'?'請透過網站或 localhost 開啟。':'原因：'+err.message);console.info('未載入景點資料.txt，使用內建資料。請以 HTTPS 網站預覽：',err.message)}finally{clearTimeout(timeout)}
+}
+// 依照清單中的 q 編號自動辨識歷史照片、縮圖與影片。
+async function firstPhoto(paths,priority='auto'){for(const path of paths){const image=await loadPhoto(path,priority);if(image)return image}return null}
+function resolveOriginal(p,priority='auto'){
+ if(!p.originalPromise)p.originalPromise=firstPhoto(p.originals,priority).then(image=>{p.available=!!image;return image});
+ else for(const path of p.originals)if(photoLoads.has(path))loadPhoto(path,priority);
+ return p.originalPromise;
+}
+function resolvePreview(p,priority='low'){
+ if(!p.previewPromise)p.previewPromise=firstPhoto(p.thumbs,priority).then(image=>image||resolveOriginal(p,priority));
+ else for(const path of [...p.thumbs,...p.originals])if(photoLoads.has(path))loadPhoto(path,priority);
+ return p.previewPromise;
+}
+function checkVideo(p){if(!p.videoPromise)p.videoPromise=(async()=>{for(const path of p.videos){try{const res=await fetch(path,{method:'HEAD'});if(res.ok){p.video=path;return path}}catch{}}return null})();return p.videoPromise}
+// V74: required map photos and optional full-photo warming are separate stages.
+// Independent AR scanner; original GPS flow remains unchanged.
+function arInfo(message){promptModal(gt('場內首次提醒標題'),message,'我知道了','關閉');$('dialog').dataset.kind='ar-info'}
+function renderLockedPhoto(site){
+ const box=$('photoBox'),panel=document.createElement('div');panel.className='ar-lock-panel';
+ const image=pinPhotos.get(site.id);if(image?.naturalWidth){const width=box.clientWidth||Math.max(200,Math.min(innerWidth,510)-38);const max=innerHeight*(innerHeight<=740?.30:.38);panel.style.setProperty('--ar-panel-height',Math.max(164,Math.min(max,width*image.naturalHeight/image.naturalWidth))+'px')}
+ const p=document.createElement('p');p.textContent=gt('場內照片提示');const button=document.createElement('button');button.type='button';button.textContent=gt('場內相機按鈕');button.onclick=()=>confirmAr(site);panel.append(lockSymbol(),p,button);box.replaceChildren(panel);box.removeAttribute('aria-busy');sheetDisplayed=site.photos[0];$('photoLabel').textContent='';applyPhotoInfo(site,site.photos[0]);
+}
+function confirmAr(site){if(arSession||!isLocked(site)||sites[selected]!==site)return;promptModal('AR 相機安全提醒',gt('場內相機安全提示'),'開啟相機','取消',()=>{if(sites[selected]===site&&isLocked(site))launchAr(site)});$('dialog').dataset.kind='ar-safety'}
+function launchAr(site){
+ if(arSession||!isLocked(site))return;if(!window.isSecureContext){arInfo('請使用 HTTPS 網址開啟遊戲，才能使用尋影相機。');return}
+ const nonce=globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(36).slice(2),frame=document.createElement('iframe');
+ frame.title='尋影相機';frame.allow='camera';frame.src='./ar-camera.html?'+new URLSearchParams({v:'102',session:nonce,expected:String(site.photos[0].arIndex),count:String(arTasks().length)});
+ const app=document.querySelector('.app');arSession={nonce,frame,site,previousInert:app.hasAttribute('inert'),focus:document.activeElement};app.setAttribute('inert','');$('arOverlay').replaceChildren(frame);$('arOverlay').hidden=false;
+}
+function closeAr(){const session=arSession;if(!session)return;arSession=null;session.frame.remove();$('arOverlay').hidden=true;if(!session.previousInert)document.querySelector('.app').removeAttribute('inert');session.focus?.focus({preventScroll:true})}
+window.addEventListener('message',async event=>{
+ const session=arSession;if(!session||event.origin!==location.origin||event.source!==session.frame.contentWindow||event.data?.session!==session.nonce)return;
+ if(event.data.type==='cx-ar-back'){closeAr();return}
+ if(event.data.type!=='cx-ar-answer'||event.data.index!==session.site.photos[0].arIndex||!isLocked(session.site)||sites[selected]!==session.site)return;
+ const site=session.site;try{saveArUnlock(site)}catch(err){closeAr();arInfo('本次解鎖尚未保存，請確認瀏覽器允許儲存網站資料後再試一次。');return}
+ if(isGiftQualified()&&!hasSeenGiftAchievement()){arGiftPending=true;arGiftRevealReady=false;}
+ closeAr();arRevealId=site.id;drawGallery(site);renderMarkers();renderGiftEligibility();
+ try{await showPhoto(site.photos[0])}finally{scheduleArGiftAfterReveal()}
+});
+window.addEventListener('pagehide',closeAr);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&arSession)closeAr()});
+function syncArProgress(){const before=selected!==null&&isLocked(sites[selected]);loadArProgress();const site=sites[selected];if(site&&$('sheet').classList.contains('open')){if(before!==isLocked(site)){drawGallery(site);showPhoto(site.photos[0])}else{updateStatus()}}renderMarkers();renderGiftEligibility()}
+// Only optional warming may time out; required map photos must be loaded and installed.
+async function discoverMedia(){
+ const started=performance.now();
+ markersReady=true;renderMarkers();
+ const main=sites.map(site=>({site,p:site.photos[0]})),extra=sites.flatMap(site=>site.photos.slice(1).map(p=>({site,p})));
+ const all=[...main,...extra];let stopped=false;
+ function fail(message){window.dispatchEvent(new CustomEvent('cx-intro-failed',{detail:message}))}
+ async function batch(entries,task){let cursor=0;async function worker(){while(!stopped&&cursor<entries.length){const entry=entries[cursor++];try{await task(entry)}catch(err){console.warn('照片預載未完成',entry.p.id,err)}}}await Promise.all(Array.from({length:Math.min(3,entries.length)},worker))}
+ async function required({site,p}){
+  let image=await firstPhoto(p.thumbs,'high');
+  if(!image){image=await firstPhoto(p.originals,'high');if(image){p.originalPromise=Promise.resolve(image);p.available=true}}
+  if(!image)return;
+  p.previewPromise=Promise.resolve(image);
+  // Reuse the actual decoded image node on the marker; no second image request.
+  pinPhotos.set(site.id,image);
+ }
+ async function original({p}){const img=await firstPhoto(p.originals,'auto');if(!img||stopped)return;p.originalPromise=Promise.resolve(img);p.available=true;if(!p.previewPromise)p.previewPromise=Promise.resolve(img)}
+ async function extraThumb({p}){const img=await firstPhoto(p.thumbs,'auto');if(img&&!stopped)p.previewPromise=Promise.resolve(img)}
+ const tileReady=gotTile&&!tile.isLoading()?Promise.resolve():new Promise(resolve=>{const finish=()=>{clearTimeout(t);tile.off('load',finish);resolve()};const t=setTimeout(finish,4500);tile.on('load',finish)});
+ await batch(main,required);
+ renderMarkers();
+ const missing=()=>main.filter(({site})=>{const rec=markerRecords.get(site.id),image=pinPhotos.get(site.id);return !image||!image.complete||!image.naturalWidth||!rec||!rec.root.isConnected||(isLocked(site)?!rec.frame.classList.contains('ar-locked'):(rec.photo!==image||!rec.frame.contains(image)))});
+ let absent=missing();
+ if(absent.length){fail('景點照片尚未完整載入（'+absent.map(({site})=>site.id).join('、')+'），請確認網路或圖片檔案後重新載入。');return}
+ // V90: full-size and extension photos are resolved only on demand.
+ await tileReady;
+ // Confirm the installed map images again after warming and allow the browser to paint them.
+ renderMarkers();
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ absent=missing();
+ if(absent.length){fail('景點照片尚未完整顯示（'+absent.map(({site})=>site.id).join('、')+'），請重新載入。');return}
+ window.dispatchEvent(new Event('cx-intro-ready'));
+}
+window.addEventListener('cx-intro-ended',()=>{map.invalidateSize();if(!seenNotice())showNoticeGate();else initialNoticeComplete=true});
+
+// V96: public, read-only gift availability; never blocks intro or changes progress.
+const GIFT_STATUS_URL='https://script.google.com/macros/s/AKfycbyQOLKG3ITCZ3pBlU4t8sfI0Kqo2K0jESn45ClHl6j2Nn28y5bbSm2eOUo3lCppY6mG/exec';
+let giftIntroEnded=false,giftStartupPending=true,giftState=null,giftRequest=null,giftPopupShown=false,giftWaitObserver=null;
+const GIFT_WELCOME_KEY='cx_ar_gift_welcome_seen_v2';
+let giftWelcomeSeenInPage=false,giftWelcomeShownThisVisit=false;
+function hasSeenGiftWelcome(){try{return giftWelcomeSeenInPage||localStorage.getItem(GIFT_WELCOME_KEY)==='1'}catch{return giftWelcomeSeenInPage}}
+function showGiftWelcome(){
+ if(!giftIntroEnded||!initialNoticeComplete||document.hidden||hasSeenGiftWelcome())return false;
+ if(document.querySelector('#noticeOverlay:not([hidden]),#splashOverlay,#sheet.open,#dialog.open,#helpOverlay.open,#passportOverlay.open,#videoOverlay.open,#cameraOverlay.open,#arOverlay:not([hidden])'))return false;
+ giftWelcomeShownThisVisit=true;
+ promptModal(gt('開場領禮須知標題'),gt('開場領禮須知內容'),gt('開場領禮須知按鈕'),'關閉',()=>{
+  giftWelcomeSeenInPage=true;giftStartupPending=false;try{localStorage.setItem(GIFT_WELCOME_KEY,'1')}catch{}
+  handleGiftNotices();
+ });
+ $('dialog').dataset.kind='gift-welcome';
+ const emphasis=$('dialogText').querySelectorAll('.notice-emphasis');
+ for(const el of emphasis)if(el.textContent.includes('無須至當地打卡'))el.classList.add('gift-welcome-emphasis');
+ updateWelcomeStock();
+ $('dialogConfirm').focus({preventScroll:true});
+ return true;
+}
+function updateWelcomeStock(){
+ if($('dialog').dataset.kind!=='gift-welcome'||!$('dialog').classList.contains('open'))return;
+ let el=$('giftWelcomeStock');
+ if(giftState!==true){el?.remove();return;}
+ if(!el){el=document.createElement('strong');el.id='giftWelcomeStock';el.className='notice-emphasis';el.style.display='block';el.style.marginTop='10px';$('dialogText').append(el);}
+ el.textContent='今日禮物已送完，仍可繼續探索。';
+}
+function renderGiftStatus(value){
+ giftState=value;
+ updateWelcomeStock();
+ const el=$('giftStatusRow');el.dataset.stock=value===true?'soldout':value===false?'available':'unknown';
+ $('giftStatusText').textContent=value===true?'今日禮物已送完':value===false?'贈品供應中':'暫時無法確認供應狀態';
+}
+function maybeShowGiftNotice(){
+ if(giftWelcomeShownThisVisit||!giftIntroEnded||!initialNoticeComplete||!giftStartupPending||giftPopupShown||giftState!==true||document.hidden)return;
+ if(document.querySelector('#noticeOverlay:not([hidden]),#splashOverlay,#sheet.open,#dialog.open,#helpOverlay.open,#passportOverlay.open,#videoOverlay.open,#cameraOverlay.open,#arOverlay:not([hidden])'))return;
+ giftPopupShown=true;giftStartupPending=false;
+ promptModal(gt('禮物提醒標題'),gt('禮物提醒內容'),gt('禮物提醒按鈕'),'關閉');
+ $('dialog').dataset.kind='gift';
+}
+function scheduleArGiftAfterReveal(){
+ if(!arGiftPending||arGiftRevealTimer||arGiftRevealReady)return;
+ const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:850;
+ arGiftRevealTimer=setTimeout(()=>{arGiftRevealTimer=0;arGiftRevealReady=true;maybeShowPendingArGift()},delay);
+}
+function maybeShowPendingArGift(){
+ if(!arGiftPending||!arGiftRevealReady||arGiftRevealTimer||!isGiftQualified()||hasSeenGiftAchievement()||document.hidden||arSession)return false;
+ if(document.querySelector('#noticeOverlay:not([hidden]),#splashOverlay,#dialog.open,#helpOverlay.open,#passportOverlay.open,#videoOverlay.open,#cameraOverlay.open,#arOverlay:not([hidden])'))return false;
+ return showGiftAchievement();
+}
+function handleGiftNotices(){
+ // The first-entry gift instructions do not wait for the stock API.
+ if(!hasSeenGiftWelcome()){showGiftWelcome();return;}
+ if(arGiftPending){maybeShowPendingArGift();return;}
+ maybeShowGiftNotice();
+ if(!giftIntroEnded||!initialNoticeComplete||!siteDataReady||giftStartupPending||document.hidden||!isGiftQualified()||hasSeenGiftAchievement())return;
+ if(document.querySelector('#noticeOverlay:not([hidden]),#splashOverlay,#sheet.open,#dialog.open,#helpOverlay.open,#passportOverlay.open,#videoOverlay.open,#cameraOverlay.open,#arOverlay:not([hidden])'))return;
+ showGiftAchievement();
+}
+// V98: validate both public read-only transports; no login or intro blocking.
+function validGiftData(data){
+ if(data?.soldOut===true&&data.status==='今日禮物已送完')return data;
+ if(data?.soldOut===false&&data.status==='贈品供應中')return data;
+ throw new Error('回傳狀態不符合試算表的兩種設定');
+}
+function requestGiftJsonp(){
+ return new Promise((resolve,reject)=>{
+  const callback='cxGift_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+  const script=document.createElement('script');
+  let settled=false,timer;
+  const finish=(err,data)=>{
+   if(settled)return;settled=true;
+   clearTimeout(timer);script.remove();delete window[callback];
+   if(err)reject(err);else {try{resolve(validGiftData(data))}catch(e){reject(e)}}
+  };
+  window[callback]=data=>finish(null,data);
+  script.onerror=()=>finish(new Error('JSONP：瀏覽器未能載入 Google 回應'));
+  script.onload=()=>{if(!settled)finish(new Error('JSONP：未收到回呼'))};
+  const url=new URL(GIFT_STATUS_URL);url.searchParams.set('callback',callback);
+  script.src=url.href;script.async=true;
+  timer=setTimeout(()=>finish(new Error('JSONP：查詢逾時')),20000);
+  try{document.head.appendChild(script)}catch(err){finish(err)}
+ });
+}
+async function requestGiftJson(){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),15000);
+ try{
+  const url=new URL(GIFT_STATUS_URL);url.searchParams.set('t',String(Date.now()));
+  const response=await fetch(url.href,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow',signal:controller.signal});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return validGiftData(await response.json());
+ }finally{clearTimeout(timer)}
+}
+async function requestGiftStatus(){
+ let jsonpError;
+ const primary=requestGiftJsonp().catch(e=>{jsonpError=e;throw e});
+ // Start the backup after a short delay, or immediately if JSONP fails.
+ let completed=false;
+ primary.then(()=>{completed=true},()=>{});
+ const fallback=Promise.race([new Promise(r=>setTimeout(r,2500)),primary.catch(()=>{})]).then(()=>completed?primary:requestGiftJson());
+ try{return await Promise.any([primary,fallback])}
+ catch(e){throw new Error((jsonpError?.message||'JSONP 失敗')+'；JSON：'+(e.errors?.[1]?.message||'讀取失敗'))}
+}
+async function refreshGiftStatus(startup=false){
+ if(giftRequest)return giftRequest;
+ $('giftStatusText').textContent='確認供應狀態中…';
+ giftRequest=(async()=>{
+ try{
+ const data=await requestGiftStatus();
+ const value=data?.soldOut===true&&data.status==='今日禮物已送完'?true:data?.soldOut===false&&data.status==='贈品供應中'?false:null;
+ renderGiftStatus(value);
+ }catch(err){renderGiftStatus(null);console.info('贈品供應狀態暫時無法確認',err.message);if(new URLSearchParams(location.search).get('giftdebug')==='1')$('giftStatusText').textContent='V100：'+err.message}
+ if(startup&&(giftState!==true||giftWelcomeShownThisVisit))giftStartupPending=false;
+ handleGiftNotices();
+ })().finally(()=>{giftRequest=null});
+ return giftRequest;
+}
+$('menuRules').addEventListener('click',()=>refreshGiftStatus());
+window.addEventListener('cx-intro-ended',()=>{
+ giftIntroEnded=true;
+ giftWaitObserver=new MutationObserver(handleGiftNotices);
+ for(const id of ['noticeOverlay','sheet','dialog','helpOverlay','passportOverlay','videoOverlay','cameraOverlay','arOverlay'])giftWaitObserver.observe($(id),{attributes:true,attributeFilter:['class','hidden']});
+ handleGiftNotices();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted){giftWelcomeShownThisVisit=false;giftStartupPending=true;giftPopupShown=false;renderGiftStatus(null);if(giftIntroEnded){giftWaitObserver?.disconnect();giftWaitObserver=new MutationObserver(handleGiftNotices);for(const id of ['noticeOverlay','sheet','dialog','helpOverlay','passportOverlay','videoOverlay','cameraOverlay','arOverlay'])giftWaitObserver.observe($(id),{attributes:true,attributeFilter:['class','hidden']})}refreshGiftStatus(true)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)handleGiftNotices()});
+refreshGiftStatus(true);
+
+// 返回原分頁、切換分頁或從其他分頁清除紀錄時，也立即刷新畫面。
+window.addEventListener('pageshow',()=>{if(!siteDataReady)return;loadProgress();syncArProgress();refreshProgress();if(selected!==null)updateStatus()});
+window.addEventListener('storage',e=>{if(siteDataReady&&(e.key===AR_UNLOCK_KEY||e.key===null))syncArProgress();if(siteDataReady&&(e.key===SAVE_KEY||LEGACY_KEYS.includes(e.key)||e.key===null)){loadProgress();refreshProgress();if(selected!==null)updateStatus()}});
+Promise.all([loadEditableSites(),loadGameText()]).then(()=>{if(siteDataError){window.dispatchEvent(new CustomEvent('cx-intro-failed',{detail:'景點資料未能完整讀取，請確認網路或景點資料.txt 後重新載入。'}));return}siteDataReady=true;loadProgress();loadArProgress();buildTimeline();updateScoreCopy();refreshProgress();return discoverMedia()}).catch(err=>{console.warn('開場準備失敗',err);window.dispatchEvent(new CustomEvent('cx-intro-failed',{detail:'遊戲資料準備失敗，請重新載入。'}))});
+})();
+</script>
+<script>
+// V40: replay the same quiet effect every 3 minutes while viewing the main map.
+(()=>{'use strict';
+ const letter=document.querySelector('.brand .film-letter');
+ if(!letter)return;
+ const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const overlays='#noticeOverlay:not([hidden]),#splashOverlay,#sheet.open,#dialog.open,#helpOverlay.open,#passportOverlay.open,#videoOverlay.open,#cameraOverlay.open,#arOverlay:not([hidden])';
+ function replay(){
+  if(document.hidden||reducedMotion.matches||document.querySelector(overlays))return;
+  letter.classList.add('film-reset');
+  // Force style/layout update so the four existing CSS animations restart together.
+  void letter.offsetWidth;
+  letter.classList.remove('film-reset');
+ }
+ function schedule(){
+  const delay=180000;
+  window.setTimeout(()=>{replay();schedule()},delay);
+ }
+ schedule();
+})();
+</script></body></html>
